@@ -316,24 +316,14 @@ function addDragEvents(decoration) {
 
             decoration.classList.remove("dragging");
 
-            // Проверяем, находится ли игрушка в пределах области ёлки
-            const treeRect = treeArea.getBoundingClientRect();
-
-            const insideTree =
-                upEvent.clientX >= treeRect.left &&
-                upEvent.clientX <= treeRect.right &&
-                upEvent.clientY >= treeRect.top &&
-                upEvent.clientY <= treeRect.bottom;
-
-            if (insideTree) {
-                placeDecoration(
-                    decoration,
-                    upEvent.clientX,
-                    upEvent.clientY
-                );
-            } else {
-                returnDecoration(decoration, wasPlaced, oldX, oldY);
-            }
+            placeDecoration(
+                decoration,
+                upEvent.clientX,
+                upEvent.clientY,
+                wasPlaced,
+                oldX,
+                oldY
+            );
         }
 
         function cancelDragging() {
@@ -380,43 +370,31 @@ function returnDecoration(decoration, wasPlaced, oldX, oldY) {
 function isTouchingTree(x, y, radius, treeRect) {
     const centerX = treeRect.width / 2;
 
-    // Верх и низ силуэта ёлки
-    const treeTop = treeRect.height * 0.07;
-    const treeBottom = treeRect.height * 0.57 + 170;
-
-    if (
-        y + radius < treeTop ||
-        y - radius > treeBottom
-    ) {
-        return false;
-    }
-
-    // Получаем ширину ёлки на высоте игрушки
+    // Параметры четырёх треугольных ярусов ёлки
     const layers = [
         {
             top: treeRect.height * 0.07,
-            bottom: treeRect.height * 0.07 + 125,
+            height: 125,
             halfWidth: 65
         },
         {
             top: treeRect.height * 0.21,
-            bottom: treeRect.height * 0.21 + 155,
+            height: 155,
             halfWidth: 92
         },
         {
             top: treeRect.height * 0.39,
-            bottom: treeRect.height * 0.39 + 170,
+            height: 170,
             halfWidth: 120
         },
         {
             top: treeRect.height * 0.57,
-            bottom: treeRect.height * 0.57 + 170,
+            height: 170,
             halfWidth: 145
         }
     ];
 
-    // Проверяем несколько точек вокруг игрушки,
-    // чтобы учесть касание даже самым краем
+    // Проверяем центр и точки по окружности игрушки
     const points = [
         [x, y],
         [x - radius, y],
@@ -429,28 +407,37 @@ function isTouchingTree(x, y, radius, treeRect) {
         [x + radius * 0.7, y + radius * 0.7]
     ];
 
+    // Дополнительные точки по окружности для проверки касания краем
+    for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 8) {
+        points.push([
+            x + Math.cos(angle) * radius,
+            y + Math.sin(angle) * radius
+        ]);
+    }
+
+    // Проверяем, попадает ли хотя бы одна точка в любой ярус
     for (const [pointX, pointY] of points) {
         for (const layer of layers) {
+            const progress =
+                (pointY - layer.top) / layer.height;
+
+            if (progress < 0 || progress > 1) {
+                continue;
+            }
+
+            // У треугольника широкое основание сверху,
+            // а к нижней вершине ширина уменьшается
+            const currentHalfWidth =
+                layer.halfWidth * (1 - progress);
+
+            const leftEdge = centerX - currentHalfWidth;
+            const rightEdge = centerX + currentHalfWidth;
+
             if (
-                pointY >= layer.top &&
-                pointY <= layer.bottom
+                pointX >= leftEdge &&
+                pointX <= rightEdge
             ) {
-                const progress =
-                    (pointY - layer.top) /
-                    (layer.bottom - layer.top);
-
-                const currentHalfWidth =
-                    layer.halfWidth * progress;
-
-                const leftEdge = centerX - currentHalfWidth;
-                const rightEdge = centerX + currentHalfWidth;
-
-                if (
-                    pointX >= leftEdge &&
-                    pointX <= rightEdge
-                ) {
-                    return true;
-                }
+                return true;
             }
         }
     }
@@ -459,7 +446,14 @@ function isTouchingTree(x, y, radius, treeRect) {
 }
 
 // Размещение украшения на ёлке
-function placeDecoration(decoration, clientX, clientY) {
+function placeDecoration(
+    decoration,
+    clientX,
+    clientY,
+    wasPlaced,
+    oldX,
+    oldY
+) {
     const treeRect = treeArea.getBoundingClientRect();
 
     const x = clientX - treeRect.left;
@@ -467,40 +461,16 @@ function placeDecoration(decoration, clientX, clientY) {
 
     const decorationRadius = 17;
 
-    // Если игрушка не касается ёлки, не засчитываем её
+    // Игрушка должна действительно касаться зелёного силуэта
     if (!isTouchingTree(x, y, decorationRadius, treeRect)) {
-        const wasPlaced = decoration.dataset.placed === "true";
-
-        if (wasPlaced) {
-            // Если игрушка уже была на ёлке,
-            // возвращаем её на прежнее место
-            treeArea.appendChild(decoration);
-
-            decoration.classList.add("placed");
-
-            decoration.style.left = decoration.dataset.x;
-            decoration.style.top = decoration.dataset.y;
-        } else {
-            // Если игрушка ещё не была размещена,
-            // возвращаем её на поднос
-            decorationTray.appendChild(decoration);
-
-            decoration.classList.remove("placed");
-            decoration.dataset.placed = "false";
-
-            decoration.style.left = "";
-            decoration.style.top = "";
-        }
-
+        returnDecoration(decoration, wasPlaced, oldX, oldY);
         return;
     }
 
-    const wasPlaced = decoration.dataset.placed === "true";
+    treeArea.appendChild(decoration);
 
     decoration.classList.remove("dragging");
     decoration.classList.add("placed");
-
-    treeArea.appendChild(decoration);
 
     decoration.style.left = `${x}px`;
     decoration.style.top = `${y}px`;
@@ -509,6 +479,7 @@ function placeDecoration(decoration, clientX, clientY) {
     decoration.dataset.y = `${y}px`;
     decoration.dataset.placed = "true";
 
+    // Счётчик увеличивается только при первом размещении игрушки
     if (!wasPlaced) {
         placedDecorations++;
     }
