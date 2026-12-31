@@ -1,4 +1,3 @@
-
 const PASSWORD = "2027";
 const TOTAL_DECORATIONS = 10;
 
@@ -363,10 +362,58 @@ function returnDecoration(decoration, wasPlaced, oldX, oldY) {
     }
 }
 
+// Расстояние от точки до отрезка
+function distanceToSegment(px, py, ax, ay, bx, by) {
+    const dx = bx - ax;
+    const dy = by - ay;
+
+    const lengthSquared = dx * dx + dy * dy;
+
+    if (lengthSquared === 0) {
+        return Math.hypot(px - ax, py - ay);
+    }
+
+    let t = (
+        (px - ax) * dx +
+        (py - ay) * dy
+    ) / lengthSquared;
+
+    t = Math.max(0, Math.min(1, t));
+
+    const closestX = ax + t * dx;
+    const closestY = ay + t * dy;
+
+    return Math.hypot(px - closestX, py - closestY);
+}
+
+// Проверка, находится ли точка внутри треугольника
+function pointInTriangle(px, py, ax, ay, bx, by, cx, cy) {
+    const d1 = (
+        (px - bx) * (ay - by) -
+        (ax - bx) * (py - by)
+    );
+
+    const d2 = (
+        (px - cx) * (by - cy) -
+        (bx - cx) * (py - cy)
+    );
+
+    const d3 = (
+        (px - ax) * (cy - ay) -
+        (cx - ax) * (py - ay)
+    );
+
+    const hasNegative = d1 < 0 || d2 < 0 || d3 < 0;
+    const hasPositive = d1 > 0 || d2 > 0 || d3 > 0;
+
+    return !(hasNegative && hasPositive);
+}
+
 // Проверка касания силуэта ёлки и ствола
 function isTouchingTree(x, y, radius, treeRect) {
     const centerX = treeRect.width / 2;
 
+    // Размеры соответствуют CSS-границам треугольников
     const layers = [
         { top: treeRect.height * 0.07, height: 125, halfWidth: 65 },
         { top: treeRect.height * 0.21, height: 155, halfWidth: 92 },
@@ -374,43 +421,77 @@ function isTouchingTree(x, y, radius, treeRect) {
         { top: treeRect.height * 0.57, height: 170, halfWidth: 145 }
     ];
 
-    const tolerance = radius + 12;
+    // Небольшой запас позволяет вешать шарики прямо на края
+    const tolerance = radius + 5;
 
-    // Проверяем все ярусы ёлки
-    for (let i = 0; i < layers.length; i++) {
-        const layer = layers[i];
+    for (const layer of layers) {
+        // У CSS-треугольника с border-bottom вершина сверху,
+        // а самая широкая часть находится снизу.
+        const top = layer.top;
+        const bottom = top + layer.height;
 
-        const progress = (y - layer.top) / layer.height;
+        const ax = centerX;
+        const ay = top;
 
-        if (progress < -0.15 || progress > 1.15) {
-            continue;
+        const bx = centerX - layer.halfWidth;
+        const by = bottom;
+
+        const cx = centerX + layer.halfWidth;
+        const cy = bottom;
+
+        // Точка находится внутри треугольника
+        if (
+            pointInTriangle(
+                x, y,
+                ax, ay,
+                bx, by,
+                cx, cy
+            )
+        ) {
+            return true;
         }
 
-        const clampedProgress = Math.max(0, Math.min(1, progress));
+        // Или само украшение касается одной из трёх сторон
+        const distance1 = distanceToSegment(
+            x, y, ax, ay, bx, by
+        );
 
-        const halfWidth =
-            layer.halfWidth * (1 - clampedProgress);
+        const distance2 = distanceToSegment(
+            x, y, ax, ay, cx, cy
+        );
 
-        // Нижний ярус получает дополнительную ширину
-        const extraWidth = i === 3 ? 35 : 0;
+        const distance3 = distanceToSegment(
+            x, y, bx, by, cx, cy
+        );
 
         if (
-            x >= centerX - halfWidth - tolerance - extraWidth &&
-            x <= centerX + halfWidth + tolerance + extraWidth &&
-            y >= layer.top - tolerance &&
-            y <= layer.top + layer.height + tolerance
+            distance1 <= tolerance ||
+            distance2 <= tolerance ||
+            distance3 <= tolerance
         ) {
             return true;
         }
     }
 
-    // Область ствола
-    const trunkTop = treeRect.height * 0.57 + 170;
+    // Проверка настоящего положения ствола из CSS:
+    // bottom: 8px; height: 48px; width: 40px
+    const trunkLeft = centerX - 20;
+    const trunkRight = centerX + 20;
+    const trunkTop = treeRect.height - 56;
+    const trunkBottom = treeRect.height - 8;
+
+    const nearestX = Math.max(
+        trunkLeft,
+        Math.min(x, trunkRight)
+    );
+
+    const nearestY = Math.max(
+        trunkTop,
+        Math.min(y, trunkBottom)
+    );
 
     if (
-        y >= trunkTop - tolerance &&
-        y <= treeRect.height + tolerance &&
-        Math.abs(x - centerX) <= 30 + tolerance
+        Math.hypot(x - nearestX, y - nearestY) <= tolerance
     ) {
         return true;
     }
