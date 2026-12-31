@@ -281,13 +281,13 @@ button {
     font-weight: bold;
 }
 
-/* ЁЛКА — уменьшенный размер */
+/* ЁЛКА */
 
 .tree-area {
     position: absolute;
     top: 29%;
-    left: 15%;
-    width: 70%;
+    left: 21%;
+    width: 58%;
     height: 32%;
     display: block;
     z-index: 2;
@@ -350,7 +350,7 @@ button {
     text-shadow: 0 0 12px #ffd75e;
 }
 
-/* Ствол ёлки */
+/* Ствол */
 
 .tree-trunk {
     position: absolute;
@@ -431,7 +431,7 @@ button {
     pointer-events: none;
 }
 
-/* Игрушка во время перетаскивания */
+/* Перетаскиваемая игрушка */
 
 .decoration.dragging {
     position: fixed;
@@ -544,20 +544,10 @@ button {
     #gameScreen #treeArea,
     #gameScreen .tree-area {
         top: 29%;
-        left: 15%;
-        width: 70%;
+        left: 21%;
+        width: 58%;
         height: 32%;
         transform: none;
-    }
-
-    #gameScreen .decoration {
-        font-size: 21px;
-    }
-
-    #gameScreen .decoration.placed {
-        width: 20px;
-        height: 20px;
-        font-size: 16px;
     }
 }
 
@@ -568,7 +558,7 @@ button {
 
     #gameScreen #treeArea,
     #gameScreen .tree-area {
-        left: 13%;
-        width: 74%;
+        left: 19%;
+        width: 62%;
     }
 }
