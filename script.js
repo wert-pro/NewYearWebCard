@@ -411,58 +411,32 @@ function pointInTriangle(px, py, ax, ay, bx, by, cx, cy) {
 
 // Проверка касания силуэта ёлки и ствола
 function isTouchingTree(x, y, radius, treeRect) {
-    const centerX = treeRect.width / 2;
-
-    // Размеры соответствуют CSS-границам треугольников
-    const layers = [
-        { top: treeRect.height * 0.07, height: 125, halfWidth: 65 },
-        { top: treeRect.height * 0.21, height: 155, halfWidth: 92 },
-        { top: treeRect.height * 0.39, height: 170, halfWidth: 120 },
-        { top: treeRect.height * 0.57, height: 170, halfWidth: 145 }
-    ];
-
-    // Небольшой запас позволяет вешать шарики прямо на края
-    const tolerance = radius + 5;
+    const tolerance = radius + 12;
+    const layers = treeArea.querySelectorAll(".tree-layer");
 
     for (const layer of layers) {
-        // У CSS-треугольника с border-bottom вершина сверху,
-        // а самая широкая часть находится снизу.
-        const top = layer.top;
-        const bottom = top + layer.height;
+        const rect = layer.getBoundingClientRect();
+
+        const left = rect.left - treeRect.left;
+        const right = rect.right - treeRect.left;
+        const top = rect.top - treeRect.top;
+        const bottom = rect.bottom - treeRect.top;
+        const centerX = (left + right) / 2;
 
         const ax = centerX;
         const ay = top;
-
-        const bx = centerX - layer.halfWidth;
+        const bx = left;
         const by = bottom;
-
-        const cx = centerX + layer.halfWidth;
+        const cx = right;
         const cy = bottom;
 
-        // Точка находится внутри треугольника
-        if (
-            pointInTriangle(
-                x, y,
-                ax, ay,
-                bx, by,
-                cx, cy
-            )
-        ) {
+        if (pointInTriangle(x, y, ax, ay, bx, by, cx, cy)) {
             return true;
         }
 
-        // Или само украшение касается одной из трёх сторон
-        const distance1 = distanceToSegment(
-            x, y, ax, ay, bx, by
-        );
-
-        const distance2 = distanceToSegment(
-            x, y, ax, ay, cx, cy
-        );
-
-        const distance3 = distanceToSegment(
-            x, y, bx, by, cx, cy
-        );
+        const distance1 = distanceToSegment(x, y, ax, ay, bx, by);
+        const distance2 = distanceToSegment(x, y, ax, ay, cx, cy);
+        const distance3 = distanceToSegment(x, y, bx, by, cx, cy);
 
         if (
             distance1 <= tolerance ||
@@ -473,27 +447,21 @@ function isTouchingTree(x, y, radius, treeRect) {
         }
     }
 
-    // Проверка настоящего положения ствола из CSS:
-    // bottom: 8px; height: 48px; width: 40px
-    const trunkLeft = centerX - 20;
-    const trunkRight = centerX + 20;
-    const trunkTop = treeRect.height - 56;
-    const trunkBottom = treeRect.height - 8;
+    const trunk = treeArea.querySelector(".tree-trunk");
 
-    const nearestX = Math.max(
-        trunkLeft,
-        Math.min(x, trunkRight)
-    );
+    if (trunk) {
+        const rect = trunk.getBoundingClientRect();
+        const left = rect.left - treeRect.left;
+        const right = rect.right - treeRect.left;
+        const top = rect.top - treeRect.top;
+        const bottom = rect.bottom - treeRect.top;
 
-    const nearestY = Math.max(
-        trunkTop,
-        Math.min(y, trunkBottom)
-    );
+        const nearestX = Math.max(left, Math.min(x, right));
+        const nearestY = Math.max(top, Math.min(y, bottom));
 
-    if (
-        Math.hypot(x - nearestX, y - nearestY) <= tolerance
-    ) {
-        return true;
+        if (Math.hypot(x - nearestX, y - nearestY) <= tolerance) {
+            return true;
+        }
     }
 
     return false;
@@ -688,5 +656,3 @@ function saveTreeImage() {
         }
     }, "image/png");
 }
-
-saveTreeButton.addEventListener("click", saveTreeImage);
