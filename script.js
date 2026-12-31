@@ -11,7 +11,8 @@ const screens = {
 };
 
 const passwordIndicator = document.getElementById("passwordIndicator");
-const passwordKeys = document.querySelectorAll(".key");
+const passwordKeypad = document.getElementById("keypad");
+const passwordMessage = document.getElementById("passwordMessage");
 const backgroundMusic = document.getElementById("backgroundMusic");
 
 const continueButton = document.getElementById("continueButton");
@@ -85,40 +86,56 @@ function checkPassword() {
                 passwordIndicator.classList.remove("wrong");
             }, 500);
         }
+
+        if (passwordMessage) {
+            passwordMessage.textContent = "Неверный пароль";
+
+            setTimeout(() => {
+                passwordMessage.textContent = "";
+            }, 1500);
+        }
     }
 }
 
-passwordKeys.forEach(key => {
-    key.addEventListener("click", () => {
-        const value = key.dataset.value;
+// Обработчик цифровой клавиатуры
+if (passwordKeypad) {
+    passwordKeypad.addEventListener("click", event => {
+        const button = event.target.closest("button");
+
+        if (!button || !passwordKeypad.contains(button)) return;
 
         if (passwordCheckTimer !== null) {
             clearTimeout(passwordCheckTimer);
             passwordCheckTimer = null;
         }
 
-        if (value === "clear") {
+        const number = button.dataset.number;
+        const action = button.dataset.action;
+
+        if (action === "clear") {
             resetPassword();
             return;
         }
 
-        if (value === "delete") {
+        if (action === "delete") {
             enteredPassword = enteredPassword.slice(0, -1);
             updatePasswordIndicator();
             return;
         }
 
-        if (!/^\d$/.test(value)) return;
-        if (enteredPassword.length >= 4) return;
+        if (number !== undefined) {
+            if (!/^\d$/.test(number)) return;
+            if (enteredPassword.length >= 4) return;
 
-        enteredPassword += value;
-        updatePasswordIndicator();
+            enteredPassword += number;
+            updatePasswordIndicator();
 
-        if (enteredPassword.length === 4) {
-            passwordCheckTimer = setTimeout(checkPassword, 200);
+            if (enteredPassword.length === 4) {
+                passwordCheckTimer = setTimeout(checkPassword, 200);
+            }
         }
     });
-});
+}
 
 // Навигация
 if (continueButton) {
@@ -141,6 +158,7 @@ if (gameButton) {
 document.querySelectorAll("[data-back]").forEach(button => {
     button.addEventListener("click", () => {
         const target = button.dataset.back;
+
         if (target && screens[target]) {
             showScreen(target);
         }
@@ -177,11 +195,19 @@ function startGame() {
 
     decorationTray.innerHTML = "";
 
-    if (gameResult) gameResult.style.display = "none";
-    if (doneButton) doneButton.disabled = true;
-    if (doneButton) doneButton.style.display = "";
+    if (gameResult) {
+        gameResult.classList.add("hidden");
+        gameResult.style.display = "";
+    }
 
-    if (saveTreeButton) saveTreeButton.style.display = "none";
+    if (doneButton) {
+        doneButton.disabled = true;
+        doneButton.style.display = "";
+    }
+
+    if (saveTreeButton) {
+        saveTreeButton.style.display = "none";
+    }
 
     decorations.forEach((emoji, index) => {
         const decoration = document.createElement("div");
@@ -303,7 +329,10 @@ if (doneButton) {
 
         if (placed !== totalDecorations) return;
 
-        if (gameResult) gameResult.style.display = "block";
+        if (gameResult) {
+            gameResult.classList.remove("hidden");
+            gameResult.style.display = "block";
+        }
 
         doneButton.style.display = "none";
 
