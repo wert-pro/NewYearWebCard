@@ -376,8 +376,10 @@ function isTouchingTree(x, y, radius, treeRect) {
 
     const tolerance = radius + 12;
 
-    // Проверяем ярусы ёлки
-    for (const layer of layers) {
+    // Проверяем все ярусы ёлки
+    for (let i = 0; i < layers.length; i++) {
+        const layer = layers[i];
+
         const progress = (y - layer.top) / layer.height;
 
         if (progress < -0.15 || progress > 1.15) {
@@ -389,9 +391,12 @@ function isTouchingTree(x, y, radius, treeRect) {
         const halfWidth =
             layer.halfWidth * (1 - clampedProgress);
 
+        // Нижний ярус получает дополнительную ширину
+        const extraWidth = i === 3 ? 35 : 0;
+
         if (
-            x >= centerX - halfWidth - tolerance &&
-            x <= centerX + halfWidth + tolerance &&
+            x >= centerX - halfWidth - tolerance - extraWidth &&
+            x <= centerX + halfWidth + tolerance + extraWidth &&
             y >= layer.top - tolerance &&
             y <= layer.top + layer.height + tolerance
         ) {
@@ -399,7 +404,7 @@ function isTouchingTree(x, y, radius, treeRect) {
         }
     }
 
-    // Проверяем область ствола и нижней границы
+    // Область ствола
     const trunkTop = treeRect.height * 0.57 + 170;
 
     if (
