@@ -128,6 +128,8 @@ function checkPassword() {
     }
 }
 
+// Обработка кнопок пароля
+// ВАЖНО: пароль проверяется только после нажатия ✓
 document.querySelectorAll(".keypad button").forEach(button => {
     button.addEventListener("click", () => {
         const key = button.dataset.key;
@@ -141,11 +143,6 @@ document.querySelectorAll(".keypad button").forEach(button => {
         } else if (enteredPassword.length < 4) {
             enteredPassword += key;
             passwordMessage.textContent = "";
-
-            if (enteredPassword.length === 4) {
-                checkPassword();
-                return;
-            }
         }
 
         updatePasswordIndicator();
@@ -366,11 +363,10 @@ function returnDecoration(decoration, wasPlaced, oldX, oldY) {
     }
 }
 
-// Проверка, касается ли игрушка силуэта ёлки
+// Проверка касания силуэта ёлки
 function isTouchingTree(x, y, radius, treeRect) {
     const centerX = treeRect.width / 2;
 
-    // Параметры четырёх треугольных ярусов ёлки
     const layers = [
         {
             top: treeRect.height * 0.07,
@@ -394,7 +390,6 @@ function isTouchingTree(x, y, radius, treeRect) {
         }
     ];
 
-    // Проверяем центр и точки по окружности игрушки
     const points = [
         [x, y],
         [x - radius, y],
@@ -407,7 +402,6 @@ function isTouchingTree(x, y, radius, treeRect) {
         [x + radius * 0.7, y + radius * 0.7]
     ];
 
-    // Дополнительные точки по окружности для проверки касания краем
     for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 8) {
         points.push([
             x + Math.cos(angle) * radius,
@@ -415,7 +409,6 @@ function isTouchingTree(x, y, radius, treeRect) {
         ]);
     }
 
-    // Проверяем, попадает ли хотя бы одна точка в любой ярус
     for (const [pointX, pointY] of points) {
         for (const layer of layers) {
             const progress =
@@ -425,8 +418,6 @@ function isTouchingTree(x, y, radius, treeRect) {
                 continue;
             }
 
-            // У треугольника широкое основание сверху,
-            // а к нижней вершине ширина уменьшается
             const currentHalfWidth =
                 layer.halfWidth * (1 - progress);
 
@@ -445,7 +436,7 @@ function isTouchingTree(x, y, radius, treeRect) {
     return false;
 }
 
-// Размещение украшения на ёлке
+// Размещение украшения
 function placeDecoration(
     decoration,
     clientX,
@@ -461,7 +452,6 @@ function placeDecoration(
 
     const decorationRadius = 17;
 
-    // Игрушка должна действительно касаться зелёного силуэта
     if (!isTouchingTree(x, y, decorationRadius, treeRect)) {
         returnDecoration(decoration, wasPlaced, oldX, oldY);
         return;
@@ -479,7 +469,6 @@ function placeDecoration(
     decoration.dataset.y = `${y}px`;
     decoration.dataset.placed = "true";
 
-    // Счётчик увеличивается только при первом размещении игрушки
     if (!wasPlaced) {
         placedDecorations++;
     }
