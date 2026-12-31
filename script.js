@@ -1,3 +1,4 @@
+
 const PASSWORD = "2027";
 const TOTAL_DECORATIONS = 10;
 
@@ -29,7 +30,6 @@ const backgroundMusic = document.getElementById("backgroundMusic");
 let videoTimer = null;
 let enteredPassword = "";
 
-// Фоновая музыка
 function startMusic() {
     backgroundMusic.volume = 0.35;
 
@@ -40,7 +40,6 @@ function startMusic() {
     }
 }
 
-// Переключение экранов
 function showScreen(name) {
     Object.values(screens).forEach(screen => {
         screen.classList.remove("active");
@@ -68,7 +67,6 @@ function showScreen(name) {
     }
 }
 
-// Фоновые фотографии
 document.querySelectorAll(".photo-screen").forEach(screen => {
     const photo = screen.dataset.photo;
 
@@ -77,7 +75,6 @@ document.querySelectorAll(".photo-screen").forEach(screen => {
     }
 });
 
-// Снег
 function createSnow() {
     document.querySelectorAll(".snow").forEach(snowContainer => {
         for (let i = 0; i < 35; i++) {
@@ -101,7 +98,6 @@ function createSnow() {
 
 createSnow();
 
-// Пароль
 const passwordIndicator = document.getElementById("passwordIndicator");
 const passwordMessage = document.getElementById("passwordMessage");
 
@@ -128,7 +124,6 @@ function checkPassword() {
     }
 }
 
-// Пароль проверяется только после нажатия ✓
 document.querySelectorAll(".keypad button").forEach(button => {
     button.addEventListener("click", () => {
         const key = button.dataset.key;
@@ -148,7 +143,6 @@ document.querySelectorAll(".keypad button").forEach(button => {
     });
 });
 
-// Видео
 function openVideo() {
     showScreen("video");
 
@@ -185,7 +179,6 @@ skipButton.addEventListener("click", finishVideo);
 
 video.addEventListener("ended", finishVideo);
 
-// Кнопки пожеланий
 document.getElementById("wish1Button").addEventListener("click", () => {
     showScreen("wish2");
 });
@@ -198,7 +191,6 @@ document.getElementById("gameButton").addEventListener("click", () => {
     showScreen("game");
 });
 
-// Кнопка «Назад»
 backButton.addEventListener("click", () => {
     const currentScreen = Object.keys(screens).find(
         name => screens[name].classList.contains("active")
@@ -220,6 +212,7 @@ backButton.addEventListener("click", () => {
 });
 
 // Игра с ёлкой
+
 const decorationData = [
     "🔴",
     "🟡",
@@ -248,7 +241,7 @@ function startGame() {
 
     decorationTray.innerHTML = "";
 
-    treeArea.querySelectorAll(".decoration").forEach(decoration => {
+    screens.game.querySelectorAll(".decoration.placed").forEach(decoration => {
         decoration.remove();
     });
 
@@ -290,6 +283,7 @@ function addDragEvents(decoration) {
         decoration.classList.remove("placed");
         decoration.classList.add("dragging");
 
+        decoration.style.position = "fixed";
         decoration.style.left = `${rect.left}px`;
         decoration.style.top = `${rect.top}px`;
 
@@ -341,11 +335,12 @@ function addDragEvents(decoration) {
 // Возвращение игрушки
 function returnDecoration(decoration, wasPlaced, oldX, oldY) {
     if (wasPlaced) {
-        treeArea.appendChild(decoration);
+        screens.game.appendChild(decoration);
 
         decoration.classList.add("placed");
         decoration.dataset.placed = "true";
 
+        decoration.style.position = "absolute";
         decoration.style.left = oldX;
         decoration.style.top = oldY;
 
@@ -357,113 +352,13 @@ function returnDecoration(decoration, wasPlaced, oldX, oldY) {
         decoration.classList.remove("placed");
         decoration.dataset.placed = "false";
 
+        decoration.style.position = "";
         decoration.style.left = "";
         decoration.style.top = "";
     }
 }
 
-// Расстояние от точки до отрезка
-function distanceToSegment(px, py, ax, ay, bx, by) {
-    const dx = bx - ax;
-    const dy = by - ay;
-
-    const lengthSquared = dx * dx + dy * dy;
-
-    if (lengthSquared === 0) {
-        return Math.hypot(px - ax, py - ay);
-    }
-
-    let t = (
-        (px - ax) * dx +
-        (py - ay) * dy
-    ) / lengthSquared;
-
-    t = Math.max(0, Math.min(1, t));
-
-    const closestX = ax + t * dx;
-    const closestY = ay + t * dy;
-
-    return Math.hypot(px - closestX, py - closestY);
-}
-
-// Проверка, находится ли точка внутри треугольника
-function pointInTriangle(px, py, ax, ay, bx, by, cx, cy) {
-    const d1 = (
-        (px - bx) * (ay - by) -
-        (ax - bx) * (py - by)
-    );
-
-    const d2 = (
-        (px - cx) * (by - cy) -
-        (bx - cx) * (py - cy)
-    );
-
-    const d3 = (
-        (px - ax) * (cy - ay) -
-        (cx - ax) * (py - ay)
-    );
-
-    const hasNegative = d1 < 0 || d2 < 0 || d3 < 0;
-    const hasPositive = d1 > 0 || d2 > 0 || d3 > 0;
-
-    return !(hasNegative && hasPositive);
-}
-
-// Проверка касания силуэта ёлки и ствола
-function isTouchingTree(x, y, radius, treeRect) {
-    const centerX = treeRect.width / 2;
-
-    const layers = [
-        { top: treeRect.height * 0.07, height: 125, halfWidth: 65 },
-        { top: treeRect.height * 0.21, height: 155, halfWidth: 92 },
-        { top: treeRect.height * 0.39, height: 170, halfWidth: 120 },
-        { top: treeRect.height * 0.57, height: 170, halfWidth: 145 }
-    ];
-
-    const tolerance = radius + 8;
-
-    for (const layer of layers) {
-        const top = layer.top;
-        const bottom = top + layer.height;
-
-        const ax = centerX;
-        const ay = bottom;
-
-        const bx = centerX - layer.halfWidth;
-        const by = top;
-
-        const cx = centerX + layer.halfWidth;
-        const cy = top;
-
-        if (pointInTriangle(x, y, ax, ay, bx, by, cx, cy)) {
-            return true;
-        }
-
-        const distance1 = distanceToSegment(x, y, ax, ay, bx, by);
-        const distance2 = distanceToSegment(x, y, ax, ay, cx, cy);
-        const distance3 = distanceToSegment(x, y, bx, by, cx, cy);
-
-        if (
-            distance1 <= tolerance ||
-            distance2 <= tolerance ||
-            distance3 <= tolerance
-        ) {
-            return true;
-        }
-    }
-
-    const trunkLeft = centerX - 20;
-    const trunkRight = centerX + 20;
-    const trunkTop = treeRect.height - 56;
-    const trunkBottom = treeRect.height - 8;
-
-    const nearestX = Math.max(trunkLeft, Math.min(x, trunkRight));
-    const nearestY = Math.max(trunkTop, Math.min(y, trunkBottom));
-
-    return Math.hypot(x - nearestX, y - nearestY) <= tolerance;
-}
-
-// Размещение украшения в любом месте игровой области
+// Размещение украшения по всему экрану игры
 function placeDecoration(
     decoration,
     clientX,
@@ -472,18 +367,20 @@ function placeDecoration(
     oldX,
     oldY
 ) {
-    const treeRect = treeArea.getBoundingClientRect();
+    const gameRect = screens.game.getBoundingClientRect();
 
-    const x = clientX - treeRect.left;
-    const y = clientY - treeRect.top;
+    const x = clientX - gameRect.left;
+    const y = clientY - gameRect.top;
 
-    treeArea.appendChild(decoration);
+    screens.game.appendChild(decoration);
 
     decoration.classList.remove("dragging");
     decoration.classList.add("placed");
 
+    decoration.style.position = "absolute";
     decoration.style.left = `${x}px`;
     decoration.style.top = `${y}px`;
+    decoration.style.transform = "translate(-50%, -50%)";
 
     decoration.dataset.x = `${x}px`;
     decoration.dataset.y = `${y}px`;
@@ -575,19 +472,19 @@ function createTreeImage() {
     ctx.textAlign = "center";
     ctx.fillText("★", 350, 105);
 
-    // Украшения
-    const treeRect = treeArea.getBoundingClientRect();
+    // Игрушки по всему экрану игры
+    const gameRect = screens.game.getBoundingClientRect();
 
-    treeArea.querySelectorAll(".decoration.placed").forEach(decoration => {
+    screens.game.querySelectorAll(".decoration.placed").forEach(decoration => {
         const rect = decoration.getBoundingClientRect();
 
         const x =
-            (rect.left + rect.width / 2 - treeRect.left) /
-            treeRect.width;
+            (rect.left + rect.width / 2 - gameRect.left) /
+            gameRect.width;
 
         const y =
-            (rect.top + rect.height / 2 - treeRect.top) /
-            treeRect.height;
+            (rect.top + rect.height / 2 - gameRect.top) /
+            gameRect.height;
 
         ctx.font = "38px Arial";
         ctx.textAlign = "center";
