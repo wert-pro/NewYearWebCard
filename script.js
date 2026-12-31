@@ -342,6 +342,7 @@ function updateProgress() {
     }
 }
 
+// Поздравление появляется сразу после нажатия «Готово!»
 doneButton.addEventListener("click", () => {
     if (placedCount !== TOTAL_DECORATIONS) {
         gameInfo.textContent = "Сначала повесь все 10 украшений!";
@@ -353,9 +354,7 @@ doneButton.addEventListener("click", () => {
 
     gameInfo.textContent = "Все 10 украшений на ёлке!";
 
-    setTimeout(() => {
-        gameResult.classList.remove("hidden");
-    }, 3000);
+    gameResult.classList.remove("hidden");
 });
 
 // Создание изображения ёлки с её настоящими украшениями
@@ -428,7 +427,9 @@ async function saveTreeImage() {
     try {
         const blob = await createTreeImage();
 
-        if (!blob) throw new Error("Не удалось создать изображение");
+        if (!blob) {
+            throw new Error("Не удалось создать изображение");
+        }
 
         const file = new File([blob], "Моя-новогодняя-ёлка.png", {
             type: "image/png"
