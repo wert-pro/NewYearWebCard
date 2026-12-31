@@ -1,4 +1,4 @@
-style
+
 * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
@@ -91,7 +91,7 @@ button {
 .white-panel {
     position: absolute;
     z-index: 4;
-    left: 5%;
+    left: 2%;
     width: 90%;
     min-height: 100px;
     padding: 18px 14px;
@@ -500,6 +500,7 @@ button {
         bottom: 9%;
     }
 }
+
 #gameScreen {
     position: relative;
 }
