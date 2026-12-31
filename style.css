@@ -1,3 +1,4 @@
+```css
 * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
@@ -219,6 +220,14 @@ button {
     font-size: 23px;
     font-weight: bold;
     box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+
+/* Кнопка подтверждения пароля */
+
+.keypad .check-password {
+    grid-column: 2;
+    grid-row: 5;
+    background: #168b50;
 }
 
 .password-message {
@@ -575,3 +584,4 @@ button {
         font-size: 16px;
     }
 }
+```
