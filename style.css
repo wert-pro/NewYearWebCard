@@ -534,3 +534,39 @@ button {
     transform: none;
     touch-action: none;
 }
+
+/* Игровой экран */
+#gameScreen {
+    position: relative;
+    overflow: hidden;
+}
+
+/* Ёлка */
+#gameScreen #treeArea {
+    position: absolute;
+    z-index: 2;
+}
+
+/* Игрушки */
+#gameScreen .decoration.placed {
+    position: absolute;
+    z-index: 20;
+    transform: translate(-50%, -50%);
+    touch-action: none;
+    cursor: grab;
+}
+
+/* Игрушка во время перетаскивания */
+.decoration.dragging {
+    position: fixed;
+    z-index: 1000;
+    pointer-events: none;
+    transform: none;
+    touch-action: none;
+}
+
+/* Поздравительная плашка поверх ёлки и игрушек */
+#gameScreen #gameResult {
+    position: absolute;
+    z-index: 100;
+}
