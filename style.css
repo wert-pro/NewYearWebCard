@@ -570,3 +570,23 @@ button {
     position: absolute;
     z-index: 100;
 }
+
+/* Возвращаем белые панели на прежнее место */
+.white-panel {
+    left: 5%;
+    width: 90%;
+}
+
+/* Уменьшаем ёлку на экране игры */
+#gameScreen .tree-area {
+    transform: scale(0.78);
+    transform-origin: top center;
+}
+
+/* На маленьких экранах делаем ёлку немного компактнее */
+@media (max-width: 400px) {
+    #gameScreen .tree-area {
+        transform: scale(0.72);
+        transform-origin: top center;
+    }
+}
