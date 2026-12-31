@@ -240,6 +240,7 @@ let placedDecorations = 0;
 
 
 // Начало игры
+
 function startGame() {
     placedDecorations = 0;
 
@@ -270,17 +271,15 @@ function startGame() {
 }
 
 
-// Проверка, попала ли игрушка на ёлку
+// Проверка попадания в треугольные ярусы ёлки
+
 function isOnTree(clientX, clientY) {
     const layers = treeArea.querySelectorAll(".tree-layer");
 
     for (const layer of layers) {
         const rect = layer.getBoundingClientRect();
 
-        if (
-            rect.width === 0 ||
-            rect.height === 0
-        ) {
+        if (!rect.width || !rect.height) {
             continue;
         }
 
@@ -296,13 +295,14 @@ function isOnTree(clientX, clientY) {
             continue;
         }
 
+        // Учитываем форму clip-path:
+        // верх треугольника узкий, низ широкий.
+
         const progress = y / rect.height;
         const allowedHalfWidth = (rect.width / 2) * progress;
         const centerX = rect.width / 2;
 
-        if (
-            Math.abs(x - centerX) <= allowedHalfWidth
-        ) {
+        if (Math.abs(x - centerX) <= allowedHalfWidth) {
             return true;
         }
     }
@@ -312,6 +312,7 @@ function isOnTree(clientX, clientY) {
 
 
 // Перетаскивание украшений
+
 function addDragEvents(decoration) {
     decoration.addEventListener("pointerdown", event => {
         event.preventDefault();
@@ -397,6 +398,7 @@ function addDragEvents(decoration) {
 
 
 // Возвращение игрушки на прежнее место
+
 function returnDecoration(
     decoration,
     wasPlaced,
@@ -435,6 +437,7 @@ function returnDecoration(
 
 
 // Размещение игрушки
+
 function placeDecoration(
     decoration,
     clientX,
@@ -446,6 +449,27 @@ function placeDecoration(
     decorationHeight
 ) {
     const gameRect = screens.game.getBoundingClientRect();
+
+    const onTree = isOnTree(clientX, clientY);
+
+    // Новую игрушку, брошенную мимо ёлки,
+    // возвращаем в панель.
+
+    if (!onTree && !wasPlaced) {
+        decorationTray.appendChild(decoration);
+
+        decoration.classList.remove("placed");
+        decoration.dataset.placed = "false";
+        decoration.dataset.onTree = "false";
+
+        decoration.style.position = "";
+        decoration.style.left = "";
+        decoration.style.top = "";
+        decoration.style.transform = "";
+
+        updateProgress();
+        return;
+    }
 
     let x = clientX - gameRect.left;
     let y = clientY - gameRect.top;
@@ -462,8 +486,6 @@ function placeDecoration(
         halfHeight,
         Math.min(y, gameRect.height - halfHeight)
     );
-
-    const onTree = isOnTree(clientX, clientY);
 
     screens.game.appendChild(decoration);
 
@@ -485,6 +507,7 @@ function placeDecoration(
 
 
 // Обновление счётчика
+
 function updateProgress() {
     placedDecorations = screens.game.querySelectorAll(
         '.decoration.placed[data-on-tree="true"]'
@@ -502,6 +525,7 @@ function updateProgress() {
 
 
 // Кнопка завершения игры
+
 doneButton.addEventListener("click", () => {
     if (placedDecorations === TOTAL_DECORATIONS) {
         gameResult.classList.remove("hidden");
@@ -522,60 +546,68 @@ function createTreeImage() {
     const ctx = canvas.getContext("2d");
 
     // Фон
+
     ctx.fillStyle = "#06243a";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Снег внизу
-    ctx.fillStyle = "#d7edfa";
-    ctx.beginPath();
-    ctx.ellipse(350, 820, 300, 35, 0, 0, Math.PI * 2);
-    ctx.fill();
-
     // Ствол
+
     ctx.fillStyle = "#704323";
-    ctx.fillRect(320, 700, 60, 120);
+    ctx.fillRect(325, 660, 50, 115);
 
     // Слои ёлки
+
     ctx.fillStyle = "#08713b";
 
     ctx.beginPath();
-    ctx.moveTo(350, 80);
-    ctx.lineTo(190, 340);
-    ctx.lineTo(510, 340);
+    ctx.moveTo(350, 115);
+    ctx.lineTo(235, 320);
+    ctx.lineTo(465, 320);
     ctx.closePath();
     ctx.fill();
 
     ctx.beginPath();
-    ctx.moveTo(350, 200);
-    ctx.lineTo(130, 500);
-    ctx.lineTo(570, 500);
+    ctx.moveTo(350, 220);
+    ctx.lineTo(175, 465);
+    ctx.lineTo(525, 465);
     ctx.closePath();
     ctx.fill();
 
     ctx.beginPath();
     ctx.moveTo(350, 330);
-    ctx.lineTo(75, 660);
-    ctx.lineTo(625, 660);
+    ctx.lineTo(115, 610);
+    ctx.lineTo(585, 610);
     ctx.closePath();
     ctx.fill();
 
     ctx.beginPath();
     ctx.moveTo(350, 440);
-    ctx.lineTo(30, 770);
-    ctx.lineTo(670, 770);
+    ctx.lineTo(65, 710);
+    ctx.lineTo(635, 710);
     ctx.closePath();
     ctx.fill();
 
     // Звезда
-    ctx.fillStyle = "#ffcf39";
-    ctx.font = "70px Arial";
-    ctx.textAlign = "center";
-    ctx.fillText("★", 350, 105);
 
-    // Игрушки
+    ctx.fillStyle = "#ffcf39";
+    ctx.font = "55px Arial";
+    ctx.textAlign = "center";
+    ctx.fillText("★", 350, 125);
+
+    // Снег
+
+    ctx.fillStyle = "#d7edfa";
+    ctx.beginPath();
+    ctx.ellipse(350, 775, 270, 20, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Игрушки только на ёлке
+
     const gameRect = screens.game.getBoundingClientRect();
 
-    screens.game.querySelectorAll(".decoration.placed").forEach(decoration => {
+    screens.game.querySelectorAll(
+        '.decoration.placed[data-on-tree="true"]'
+    ).forEach(decoration => {
         const rect = decoration.getBoundingClientRect();
 
         const x =
@@ -586,7 +618,7 @@ function createTreeImage() {
             (rect.top + rect.height / 2 - gameRect.top) /
             gameRect.height;
 
-        ctx.font = "38px Arial";
+        ctx.font = "27px Arial";
         ctx.textAlign = "center";
 
         ctx.fillText(
@@ -601,6 +633,7 @@ function createTreeImage() {
 
 
 // Сохранение ёлки
+
 function saveTreeImage() {
     const canvas = createTreeImage();
 
