@@ -377,6 +377,8 @@ button {
     z-index: 5;
 }
 
+/* Игрушки */
+
 .decoration {
     width: 34px;
     height: 34px;
@@ -487,25 +489,26 @@ button {
 
 @media (max-width: 500px) {
     #gameScreen h1 {
-        top: 8%;
+        top: 5%;
         font-size: 25px;
         padding: 0 10px;
     }
 
     #gameScreen .game-info {
-        top: 15%;
+        top: 12%;
         font-size: 14px;
     }
 
     #gameScreen .progress-label {
-        top: 21%;
+        top: 18%;
         font-size: 17px;
     }
 
+    /* Ёлка уменьшена и поднята */
     #gameScreen #treeArea {
-        top: 32%;
+        top: 25%;
         left: 50%;
-        width: min(82vw, 360px);
+        width: min(70vw, 310px);
         height: auto;
         aspect-ratio: 0.78;
         transform: translateX(-50%);
@@ -524,6 +527,12 @@ button {
 
     #gameScreen .tree-snow {
         height: 14px;
+    }
+
+    /* Поднос опущен ниже */
+    #gameScreen .decoration-tray {
+        bottom: 5%;
+        height: 11%;
     }
 
     #gameScreen .decoration-tray .decoration {
@@ -550,11 +559,6 @@ button {
         height: 24px;
         font-size: 20px;
     }
-
-    #gameScreen .decoration-tray {
-        bottom: 10%;
-        height: 12%;
-    }
 }
 
 @media (max-width: 380px) {
@@ -563,7 +567,7 @@ button {
     }
 
     #gameScreen #treeArea {
-        width: 80vw;
+        width: 68vw;
     }
 
     #gameScreen .decoration.placed {
