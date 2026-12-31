@@ -1,4 +1,3 @@
-
 // =====================================
 // НАСТРОЙКИ
 // =====================================
@@ -80,15 +79,47 @@ document.querySelectorAll("[data-photo]").forEach(element => {
 });
 
 // =====================================
+// СНЕГ
+// =====================================
+
+document.querySelectorAll(".snow").forEach(snowContainer => {
+    for (let i = 0; i < 24; i++) {
+        const snowflake = document.createElement("span");
+
+        snowflake.className = "snowflake";
+
+        const size = Math.random() * 4 + 2;
+
+        snowflake.style.left = Math.random() * 100 + "%";
+        snowflake.style.width = size + "px";
+        snowflake.style.height = size + "px";
+        snowflake.style.animationDuration =
+            (Math.random() * 6 + 5) + "s";
+
+        snowflake.style.animationDelay =
+            (Math.random() * 8) + "s";
+
+        snowflake.style.opacity =
+            (Math.random() * 0.5 + 0.4);
+
+        snowContainer.appendChild(snowflake);
+    }
+});
+
+// =====================================
 // ПАРОЛЬ
 // =====================================
 
 let enteredPassword = "";
 
-const passwordIndicator = document.getElementById("passwordIndicator");
-const passwordMessage = document.getElementById("passwordMessage");
+const passwordIndicator =
+    document.getElementById("passwordIndicator");
 
-const passwordDots = passwordIndicator.querySelectorAll("span");
+const passwordMessage =
+    document.getElementById("passwordMessage");
+
+const passwordDots =
+    passwordIndicator.querySelectorAll("span");
 
 function updatePasswordDisplay() {
     passwordDots.forEach((dot, index) => {
@@ -106,7 +137,8 @@ function checkPassword() {
         showScreen("start");
 
         // Музыка запускается после правильного пароля.
-        // При переходах между экранами не перезапускается.
+        // При переходах между экранами она не перезапускается.
+
         startMusic();
 
     } else {
@@ -146,21 +178,25 @@ document.querySelectorAll(".keypad button").forEach(button => {
 // =====================================
 
 // Начальный экран → первое пожелание
+
 document.getElementById("continueButton").addEventListener("click", () => {
     showScreen("wish1");
 });
 
 // Первое пожелание → второе
+
 document.getElementById("wish1Button").addEventListener("click", () => {
     showScreen("wish2");
 });
 
 // Второе пожелание → финал
+
 document.getElementById("wish2Button").addEventListener("click", () => {
     showScreen("final");
 });
 
 // Финал → игра
+
 document.getElementById("gameButton").addEventListener("click", () => {
     showScreen("game");
 });
@@ -188,15 +224,24 @@ backButton.addEventListener("click", () => {
 // =====================================
 
 const treeArea = document.getElementById("treeArea");
-const tree = treeArea.querySelector(".tree");
 
-const decorationTray = document.getElementById("decorationTray");
-const progressLabel = document.getElementById("progressLabel");
-const gameInfo = document.getElementById("gameInfo");
+const decorationTray =
+    document.getElementById("decorationTray");
 
-const doneButton = document.getElementById("doneButton");
-const gameResult = document.getElementById("gameResult");
-const saveTreeButton = document.getElementById("saveTreeButton");
+const progressLabel =
+    document.getElementById("progressLabel");
+
+const gameInfo =
+    document.getElementById("gameInfo");
+
+const doneButton =
+    document.getElementById("doneButton");
+
+const gameResult =
+    document.getElementById("gameResult");
+
+const saveTreeButton =
+    document.getElementById("saveTreeButton");
 
 const decorationTypes = [
     "🔴",
@@ -213,8 +258,10 @@ const decorationTypes = [
 
 let placedDecorations = 0;
 let draggedDecoration = null;
+
 let dragOffsetX = 0;
 let dragOffsetY = 0;
+
 let gameStarted = false;
 
 // =====================================
@@ -224,7 +271,8 @@ let gameStarted = false;
 function startGame() {
     decorationTray.innerHTML = "";
 
-    // Удаляем также игрушки, которые были размещены на ёлке.
+    // Удаляем все украшения с предыдущей игры.
+
     treeArea.querySelectorAll(".decoration").forEach(item => {
         item.remove();
     });
@@ -249,7 +297,10 @@ function startGame() {
 
         decorationTray.appendChild(decoration);
 
-        decoration.addEventListener("pointerdown", startDragging);
+        decoration.addEventListener(
+            "pointerdown",
+            startDragging
+        );
     });
 
     updateProgress();
@@ -262,7 +313,9 @@ function startGame() {
 function startDragging(event) {
     if (!gameStarted) return;
 
-    if (event.currentTarget.classList.contains("placed")) return;
+    if (event.currentTarget.classList.contains("placed")) {
+        return;
+    }
 
     event.preventDefault();
 
@@ -341,6 +394,7 @@ function cancelDragging() {
     document.removeEventListener("pointercancel", cancelDragging);
 
     returnDecoration(draggedDecoration);
+
     draggedDecoration = null;
 }
 
@@ -391,9 +445,11 @@ function updateProgress() {
     progressLabel.textContent =
         `Украшения: ${placedDecorations}/${TOTAL_DECORATIONS}`;
 
-    const allPlaced = placedDecorations === TOTAL_DECORATIONS;
+    const allPlaced =
+        placedDecorations === TOTAL_DECORATIONS;
 
     doneButton.disabled = !allPlaced;
+
     doneButton.classList.toggle("ready", allPlaced);
 
     if (allPlaced) {
@@ -408,7 +464,9 @@ function updateProgress() {
 // =====================================
 
 doneButton.addEventListener("click", () => {
-    if (placedDecorations !== TOTAL_DECORATIONS) return;
+    if (placedDecorations !== TOTAL_DECORATIONS) {
+        return;
+    }
 
     gameStarted = false;
 
@@ -419,7 +477,7 @@ doneButton.addEventListener("click", () => {
 });
 
 // =====================================
-// СОХРАНЕНИЕ ИЗОБРАЖЕНИЯ ЁЛКИ
+// СОЗДАНИЕ ИЗОБРАЖЕНИЯ ЁЛКИ
 // =====================================
 
 function createTreeImage() {
@@ -431,6 +489,7 @@ function createTreeImage() {
     const ctx = canvas.getContext("2d");
 
     // Фон
+
     const gradient = ctx.createLinearGradient(0, 0, 0, 900);
 
     gradient.addColorStop(0, "#dff3ff");
@@ -440,6 +499,7 @@ function createTreeImage() {
     ctx.fillRect(0, 0, 700, 900);
 
     // Заголовок
+
     ctx.fillStyle = "#123c57";
     ctx.font = "bold 42px Arial";
     ctx.textAlign = "center";
@@ -447,20 +507,31 @@ function createTreeImage() {
     ctx.fillText("С Новым 2027 годом!", 350, 85);
 
     // Ёлка
-    ctx.fillStyle = "#176b3a";
 
-    ctx.beginPath();
-    ctx.moveTo(350, 150);
-    ctx.lineTo(120, 690);
-    ctx.lineTo(580, 690);
-    ctx.closePath();
-    ctx.fill();
+    function drawTreeLayer(top, bottom, width) {
+        ctx.fillStyle = "#176b3a";
+
+        ctx.beginPath();
+        ctx.moveTo(350, top);
+        ctx.lineTo(350 - width / 2, bottom);
+        ctx.lineTo(350 + width / 2, bottom);
+        ctx.closePath();
+
+        ctx.fill();
+    }
+
+    drawTreeLayer(150, 400, 220);
+    drawTreeLayer(260, 530, 330);
+    drawTreeLayer(370, 650, 430);
+    drawTreeLayer(480, 700, 500);
 
     // Ствол
+
     ctx.fillStyle = "#80502c";
     ctx.fillRect(310, 690, 80, 95);
 
     // Украшения
+
     const treeRect = treeArea.getBoundingClientRect();
 
     treeArea.querySelectorAll(".decoration.placed").forEach(decoration => {
@@ -472,7 +543,7 @@ function createTreeImage() {
 
         const y =
             ((rect.top + rect.height / 2 - treeRect.top) /
-                treeRect.height) * 700 + 100;
+                treeRect.height) * 550 + 150;
 
         ctx.font = "36px Arial";
         ctx.textAlign = "center";
@@ -481,11 +552,13 @@ function createTreeImage() {
     });
 
     // Звезда
+
     ctx.fillStyle = "#ffd700";
     ctx.font = "65px Arial";
     ctx.fillText("★", 350, 160);
 
     // Подпись
+
     ctx.fillStyle = "#123c57";
     ctx.font = "26px Arial";
     ctx.fillText("Пусть сбываются мечты! ✨", 350, 850);
