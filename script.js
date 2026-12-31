@@ -1,3 +1,4 @@
+```javascript
 const CORRECT_PASSWORD = "2027";
 
 const screens = {
@@ -10,7 +11,6 @@ const screens = {
 };
 
 const passwordIndicator = document.getElementById("passwordIndicator");
-const keypad = document.getElementById("keypad");
 const backgroundMusic = document.getElementById("backgroundMusic");
 
 const continueButton = document.getElementById("continueButton");
@@ -27,7 +27,6 @@ const saveTreeButton = document.getElementById("saveTreeButton");
 
 let enteredPassword = "";
 let gameStarted = false;
-let passwordCheckTimer = null;
 
 const decorations = ["🔴", "🟡", "🔵", "🟣", "⭐", "🎀", "🟢", "❄️", "🧡", "💗"];
 const totalDecorations = decorations.length;
@@ -35,9 +34,7 @@ const totalDecorations = decorations.length;
 // Переключение экранов
 function showScreen(screenName) {
     Object.values(screens).forEach(screen => {
-        if (screen) {
-            screen.classList.remove("active");
-        }
+        if (screen) screen.classList.remove("active");
     });
 
     if (screens[screenName]) {
@@ -52,8 +49,6 @@ function showScreen(screenName) {
 
 // Пароль
 function updatePasswordIndicator() {
-    if (!passwordIndicator) return;
-
     const dots = passwordIndicator.querySelectorAll("span");
 
     dots.forEach((dot, index) => {
@@ -67,8 +62,6 @@ function resetPassword() {
 }
 
 function checkPassword() {
-    passwordCheckTimer = null;
-
     if (enteredPassword === CORRECT_PASSWORD) {
         showScreen("start");
 
@@ -79,27 +72,21 @@ function checkPassword() {
     } else {
         resetPassword();
 
-        if (passwordIndicator) {
-            passwordIndicator.classList.add("wrong");
+        passwordIndicator.classList.add("wrong");
 
-            setTimeout(() => {
-                passwordIndicator.classList.remove("wrong");
-            }, 500);
-        }
+        setTimeout(() => {
+            passwordIndicator.classList.remove("wrong");
+        }, 500);
     }
 }
 
-// Обработка кнопок клавиатуры
+const keypad = document.getElementById("keypad");
+
 if (keypad) {
     keypad.addEventListener("click", event => {
         const button = event.target.closest("button");
 
         if (!button || !keypad.contains(button)) return;
-
-        if (passwordCheckTimer !== null) {
-            clearTimeout(passwordCheckTimer);
-            passwordCheckTimer = null;
-        }
 
         if (button.dataset.action === "clear") {
             resetPassword();
@@ -112,6 +99,13 @@ if (keypad) {
             return;
         }
 
+        if (button.dataset.action === "check") {
+            if (enteredPassword.length === 4) {
+                checkPassword();
+            }
+            return;
+        }
+
         const number = button.dataset.number;
 
         if (number === undefined) return;
@@ -119,43 +113,30 @@ if (keypad) {
 
         enteredPassword += number;
         updatePasswordIndicator();
-
-        if (enteredPassword.length === 4) {
-            passwordCheckTimer = setTimeout(checkPassword, 200);
-        }
     });
 }
 
 // Навигация
 if (continueButton) {
-    continueButton.addEventListener("click", () => {
-        showScreen("wish1");
-    });
+    continueButton.addEventListener("click", () => showScreen("wish1"));
 }
 
 if (wish1Button) {
-    wish1Button.addEventListener("click", () => {
-        showScreen("wish2");
-    });
+    wish1Button.addEventListener("click", () => showScreen("wish2"));
 }
 
 if (wish2Button) {
-    wish2Button.addEventListener("click", () => {
-        showScreen("final");
-    });
+    wish2Button.addEventListener("click", () => showScreen("final"));
 }
 
 if (gameButton) {
-    gameButton.addEventListener("click", () => {
-        showScreen("game");
-    });
+    gameButton.addEventListener("click", () => showScreen("game"));
 }
 
 // Кнопки возврата
 document.querySelectorAll("[data-back]").forEach(button => {
     button.addEventListener("click", () => {
         const target = button.dataset.back;
-
         if (target && screens[target]) {
             showScreen(target);
         }
@@ -164,16 +145,13 @@ document.querySelectorAll("[data-back]").forEach(button => {
 
 // Снег
 function createSnow() {
-    document.querySelectorAll(".snowflake").forEach(snowflake => {
-        snowflake.remove();
-    });
+    document.querySelectorAll(".snowflake").forEach(snowflake => snowflake.remove());
 
     Object.values(screens).forEach(screen => {
         if (!screen) return;
 
         for (let i = 0; i < 45; i++) {
             const snowflake = document.createElement("div");
-
             snowflake.className = "snowflake";
             snowflake.textContent = "❄";
 
@@ -195,18 +173,11 @@ function startGame() {
 
     decorationTray.innerHTML = "";
 
-    if (gameResult) {
-        gameResult.classList.add("hidden");
-    }
+    if (gameResult) gameResult.style.display = "none";
+    if (doneButton) doneButton.disabled = true;
+    if (doneButton) doneButton.style.display = "";
 
-    if (doneButton) {
-        doneButton.disabled = true;
-        doneButton.style.display = "";
-    }
-
-    if (saveTreeButton) {
-        saveTreeButton.style.display = "none";
-    }
+    if (saveTreeButton) saveTreeButton.style.display = "none";
 
     decorations.forEach((emoji, index) => {
         const decoration = document.createElement("div");
@@ -224,7 +195,6 @@ function startGame() {
     updateProgress();
 }
 
-// Перетаскивание игрушек
 function addDragEvents(decoration) {
     let dragging = false;
     let pointerOffsetX = 0;
@@ -275,7 +245,6 @@ function addDragEvents(decoration) {
             const y = event.clientY - treeRect.top;
 
             decoration.classList.add("placed");
-
             decoration.style.position = "absolute";
             decoration.style.left = x + "px";
             decoration.style.top = y + "px";
@@ -298,7 +267,6 @@ function addDragEvents(decoration) {
 
         dragging = false;
         decoration.classList.remove("dragging");
-
         decoration.style.position = "";
         decoration.style.left = "";
         decoration.style.top = "";
@@ -306,13 +274,12 @@ function addDragEvents(decoration) {
     });
 }
 
-// Обновление прогресса
 function updateProgress() {
     if (!treeArea || !progressLabel || !doneButton) return;
 
     const placed = treeArea.querySelectorAll(".decoration.placed").length;
 
-    progressLabel.textContent = `Украшено: ${placed} из ${totalDecorations}`;
+    progressLabel.textContent = `Украшено: ${placed} / ${totalDecorations}`;
 
     doneButton.disabled = placed !== totalDecorations;
 
@@ -332,9 +299,7 @@ if (doneButton) {
 
         if (placed !== totalDecorations) return;
 
-        if (gameResult) {
-            gameResult.classList.remove("hidden");
-        }
+        if (gameResult) gameResult.style.display = "block";
 
         doneButton.style.display = "none";
 
@@ -347,19 +312,15 @@ if (doneButton) {
 // Сохранение ёлки
 if (saveTreeButton) {
     saveTreeButton.addEventListener("click", () => {
-        if (!treeArea) return;
-
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
 
         canvas.width = 700;
         canvas.height = 850;
 
-        // Фон
         ctx.fillStyle = "#06243a";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // Ярусы ёлки
         const layers = [
             { top: 90, width: 220, height: 230 },
             { top: 220, width: 340, height: 260 },
@@ -395,9 +356,7 @@ if (saveTreeButton) {
         ctx.fillText("★", 350, 100);
 
         // Украшения
-        const placedDecorations =
-            treeArea.querySelectorAll(".decoration.placed");
-
+        const placedDecorations = treeArea.querySelectorAll(".decoration.placed");
         const rect = treeArea.getBoundingClientRect();
 
         placedDecorations.forEach(decoration => {
@@ -415,11 +374,10 @@ if (saveTreeButton) {
         ctx.textAlign = "center";
         ctx.fillText("С Новым 2027 годом!", 350, 825);
 
-        // Скачивание изображения
         const link = document.createElement("a");
-
         link.download = "my-christmas-tree.png";
         link.href = canvas.toDataURL("image/png");
         link.click();
     });
 }
+```
