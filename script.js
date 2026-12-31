@@ -212,7 +212,9 @@ backButton.addEventListener("click", () => {
 });
 
 
-// Игра с ёлкой
+// ======================================
+// ИГРА С НОВОГОДНЕЙ ЁЛКОЙ
+// ======================================
 
 const decorationData = [
     "🔴",
@@ -254,6 +256,7 @@ function startGame() {
         decoration.textContent = emoji;
         decoration.dataset.index = index;
         decoration.dataset.placed = "false";
+        decoration.dataset.onTree = "false";
 
         decorationTray.appendChild(decoration);
 
@@ -264,6 +267,51 @@ function startGame() {
     doneButton.classList.remove("ready");
 
     progressLabel.textContent = `Украшения: 0/${TOTAL_DECORATIONS}`;
+}
+
+
+// Проверка, попала ли игрушка на ёлку
+function isOnTree(clientX, clientY) {
+    const layers = treeArea.querySelectorAll(".tree-layer");
+
+    // Проверяем каждый зелёный треугольный ярус ёлки
+    for (const layer of layers) {
+        const rect = layer.getBoundingClientRect();
+
+        if (
+            rect.width === 0 ||
+            rect.height === 0
+        ) {
+            continue;
+        }
+
+        const x = clientX - rect.left;
+        const y = clientY - rect.top;
+
+        // Точка должна находиться внутри прямоугольной области яруса
+        if (
+            x < 0 ||
+            x > rect.width ||
+            y < 0 ||
+            y > rect.height
+        ) {
+            continue;
+        }
+
+        // Проверяем форму треугольника:
+        // вершина сверху, основание снизу
+        const progress = y / rect.height;
+        const allowedHalfWidth = (rect.width / 2) * progress;
+        const centerX = rect.width / 2;
+
+        if (
+            Math.abs(x - centerX) <= allowedHalfWidth
+        ) {
+            return true;
+        }
+    }
+
+    return false;
 }
 
 
@@ -282,12 +330,11 @@ function addDragEvents(decoration) {
 
         const oldX = decoration.dataset.x;
         const oldY = decoration.dataset.y;
+        const oldOnTree = decoration.dataset.onTree;
 
-        // Запоминаем размер игрушки
         const decorationWidth = rect.width;
         const decorationHeight = rect.height;
 
-        // Переносим игрушку поверх остальных элементов
         decoration.classList.remove("placed");
         decoration.classList.add("dragging");
 
@@ -298,7 +345,7 @@ function addDragEvents(decoration) {
 
         document.body.appendChild(decoration);
 
-        // Перемещение за пальцем или мышью
+        // Перемещение игрушки за пальцем или мышью
         function moveDecoration(moveEvent) {
             moveEvent.preventDefault();
 
@@ -335,7 +382,13 @@ function addDragEvents(decoration) {
 
             decoration.classList.remove("dragging");
 
-            returnDecoration(decoration, wasPlaced, oldX, oldY);
+            returnDecoration(
+                decoration,
+                wasPlaced,
+                oldX,
+                oldY,
+                oldOnTree
+            );
         }
 
         document.addEventListener("pointermove", moveDecoration, {
@@ -349,12 +402,19 @@ function addDragEvents(decoration) {
 
 
 // Возвращение игрушки на прежнее место
-function returnDecoration(decoration, wasPlaced, oldX, oldY) {
+function returnDecoration(
+    decoration,
+    wasPlaced,
+    oldX,
+    oldY,
+    oldOnTree
+) {
     if (wasPlaced) {
         screens.game.appendChild(decoration);
 
         decoration.classList.add("placed");
         decoration.dataset.placed = "true";
+        decoration.dataset.onTree = oldOnTree;
 
         decoration.style.position = "absolute";
         decoration.style.left = oldX;
@@ -367,7 +427,9 @@ function returnDecoration(decoration, wasPlaced, oldX, oldY) {
         decorationTray.appendChild(decoration);
 
         decoration.classList.remove("placed");
+
         decoration.dataset.placed = "false";
+        decoration.dataset.onTree = "false";
 
         decoration.style.position = "";
         decoration.style.left = "";
@@ -390,14 +452,13 @@ function placeDecoration(
 ) {
     const gameRect = screens.game.getBoundingClientRect();
 
-    // Координаты относительно всего игрового экрана
     let x = clientX - gameRect.left;
     let y = clientY - gameRect.top;
 
-    // Не даём игрушке выйти за границы экрана
     const halfWidth = decorationWidth / 2;
     const halfHeight = decorationHeight / 2;
 
+    // Не позволяем игрушке выйти за границы экрана
     x = Math.max(
         halfWidth,
         Math.min(x, gameRect.width - halfWidth)
@@ -408,7 +469,9 @@ function placeDecoration(
         Math.min(y, gameRect.height - halfHeight)
     );
 
-    // Игрушка размещается непосредственно на игровом экране
+    // Проверяем попадание в ёлку по фактической точке отпускания
+    const onTree = isOnTree(clientX, clientY);
+
     screens.game.appendChild(decoration);
 
     decoration.classList.remove("dragging");
@@ -422,10 +485,7 @@ function placeDecoration(
     decoration.dataset.x = `${x}px`;
     decoration.dataset.y = `${y}px`;
     decoration.dataset.placed = "true";
-
-    if (!wasPlaced) {
-        placedDecorations++;
-    }
+    decoration.dataset.onTree = onTree ? "true" : "false";
 
     updateProgress();
 }
@@ -433,6 +493,10 @@ function placeDecoration(
 
 // Обновление счётчика
 function updateProgress() {
+    placedDecorations = screens.game.querySelectorAll(
+        '.decoration.placed[data-on-tree="true"]'
+    ).length;
+
     progressLabel.textContent =
         `Украшения: ${placedDecorations}/${TOTAL_DECORATIONS}`;
 
@@ -452,7 +516,10 @@ doneButton.addEventListener("click", () => {
 });
 
 
-// Создание изображения ёлки
+// ======================================
+// СОЗДАНИЕ ИЗОБРАЖЕНИЯ ЁЛКИ
+// ======================================
+
 function createTreeImage() {
     const canvas = document.createElement("canvas");
 
@@ -512,7 +579,7 @@ function createTreeImage() {
     ctx.textAlign = "center";
     ctx.fillText("★", 350, 105);
 
-    // Игрушки в любой точке игрового экрана
+    // Игрушки
     const gameRect = screens.game.getBoundingClientRect();
 
     screens.game.querySelectorAll(".decoration.placed").forEach(decoration => {
