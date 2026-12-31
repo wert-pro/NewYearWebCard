@@ -1,3 +1,4 @@
+
 * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
@@ -232,34 +233,6 @@ button {
     font-size: 17px;
 }
 
-/* Видео */
-
-.video-screen {
-    background: #000;
-    display: none;
-}
-
-.video-screen.active {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.video-screen video {
-    width: 100%;
-    height: 100%;
-    object-fit: contain;
-    background: #000;
-}
-
-.skip-button {
-    position: absolute;
-    z-index: 5;
-    bottom: 5%;
-    left: 29%;
-    width: 42%;
-}
-
 /* Игровой экран */
 
 .game-screen {
@@ -404,8 +377,6 @@ button {
     z-index: 5;
 }
 
-/* Игрушки в подносе */
-
 .decoration {
     width: 34px;
     height: 34px;
@@ -435,8 +406,6 @@ button {
     pointer-events: none;
 }
 
-/* Игрушка при перетаскивании */
-
 .decoration.dragging {
     position: fixed;
     z-index: 1000;
@@ -446,8 +415,6 @@ button {
     font-size: 21px;
     transform: none;
 }
-
-/* Игрушки на ёлке */
 
 .decoration.placed {
     position: absolute;
@@ -516,7 +483,7 @@ button {
     }
 }
 
-/* МОБИЛЬНАЯ ВЕРСИЯ */
+/* Мобильная версия */
 
 @media (max-width: 500px) {
     #gameScreen h1 {
@@ -535,10 +502,6 @@ button {
         font-size: 17px;
     }
 
-    /*
-       Фиксируем пропорции дерева.
-       Ёлка больше не растягивается на всю высоту экрана.
-    */
     #gameScreen #treeArea {
         top: 32%;
         left: 50%;
@@ -563,14 +526,12 @@ button {
         height: 14px;
     }
 
-    /* Игрушки в подносе остаются крупными */
     #gameScreen .decoration-tray .decoration {
         width: 34px;
         height: 34px;
         font-size: 29px;
     }
 
-    /* Игрушки на ёлке меньше */
     #gameScreen .decoration.placed {
         width: 20px;
         height: 20px;
