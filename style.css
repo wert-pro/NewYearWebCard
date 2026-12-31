@@ -88,10 +88,11 @@ button {
     }
 }
 
+/* Белые панели с текстом */
 .white-panel {
     position: absolute;
     z-index: 4;
-    left: 2%;
+    left: 5%;
     width: 90%;
     min-height: 100px;
     padding: 18px 14px;
@@ -126,6 +127,7 @@ button {
     height: 25%;
 }
 
+/* Кнопки */
 .blue-button {
     background: #0a7b9e;
     color: white;
@@ -150,6 +152,7 @@ button {
     bottom: 8%;
 }
 
+/* Пароль */
 .password-indicator {
     position: absolute;
     z-index: 4;
@@ -212,6 +215,7 @@ button {
     font-size: 17px;
 }
 
+/* Видео */
 .video-screen {
     background: #000;
     display: none;
@@ -242,10 +246,13 @@ button {
     display: none !important;
 }
 
+/* Игровой экран */
 .game-screen {
     background: #06243a;
     color: white;
     text-align: center;
+    position: relative;
+    overflow: hidden;
 }
 
 .game-screen h1 {
@@ -276,7 +283,9 @@ button {
     font-weight: bold;
 }
 
-.tree-area {
+/* Ёлка */
+.tree-area,
+#treeArea {
     position: absolute;
     top: 20%;
     left: 5%;
@@ -375,6 +384,7 @@ button {
     border-radius: 50%;
 }
 
+/* Панель игрушек */
 .decoration-tray {
     position: absolute;
     bottom: 10%;
@@ -391,6 +401,7 @@ button {
     z-index: 5;
 }
 
+/* Игрушки */
 .decoration {
     width: 34px;
     height: 34px;
@@ -424,19 +435,23 @@ button {
     position: fixed;
     z-index: 1000;
     pointer-events: none;
-    transform: scale(1.15);
+    transform: none;
+    touch-action: none;
 }
 
-.decoration.placed {
-    position: absolute;
-    z-index: 7;
-    cursor: grab;
-    transform: translate(-50%, -50%);
-}
-
-.game-result {
+#gameScreen .decoration.placed {
     position: absolute;
     z-index: 20;
+    transform: translate(-50%, -50%);
+    touch-action: none;
+    cursor: grab;
+}
+
+/* Результат игры — поверх ёлки и игрушек */
+.game-result,
+#gameScreen #gameResult {
+    position: absolute;
+    z-index: 100;
     top: 40%;
     left: 5%;
     width: 90%;
@@ -455,6 +470,7 @@ button {
     padding: 12px 8px;
 }
 
+/* Кнопка Готово */
 .done-button {
     display: none;
     position: absolute;
@@ -469,7 +485,7 @@ button {
     display: block;
 }
 
-/* Кнопка «Назад» внутри открытки */
+/* Кнопка Назад */
 .back-button {
     position: absolute;
     top: 15px;
@@ -480,6 +496,7 @@ button {
     border-radius: 18px;
 }
 
+/* Невысокие экраны */
 @media (max-height: 650px) {
     .keypad {
         top: 31%;
@@ -492,101 +509,67 @@ button {
         height: min(16vw, 55px);
     }
 
-    .tree-area {
-        height: 49%;
-    }
-
     .decoration-tray {
         bottom: 9%;
     }
 }
 
-#gameScreen {
-    position: relative;
-}
+/* Исправления для телефонов */
+@media (max-width: 500px) {
 
-#gameScreen .decoration.placed {
-    position: absolute;
-    z-index: 20;
-    transform: translate(-50%, -50%);
-}
+    /* Заголовок переносим ниже кнопки Назад */
+    #gameScreen h1 {
+        top: 8%;
+        font-size: 25px;
+        padding: 0 10px;
+    }
 
-/* Игровой экран — область для размещения игрушек */
-#gameScreen {
-    position: relative;
-    overflow: hidden;
-}
+    #gameScreen .game-info {
+        top: 15%;
+        font-size: 14px;
+    }
 
-/* Размещённые игрушки */
-#gameScreen .decoration.placed {
-    position: absolute;
-    z-index: 20;
-    transform: translate(-50%, -50%);
-    touch-action: none;
-    cursor: grab;
-}
+    #gameScreen .progress-label {
+        top: 21%;
+        font-size: 17px;
+    }
 
-/* Игрушка во время перетаскивания */
-.decoration.dragging {
-    position: fixed;
-    z-index: 1000;
-    pointer-events: none;
-    transform: none;
-    touch-action: none;
-}
-
-/* Игровой экран */
-#gameScreen {
-    position: relative;
-    overflow: hidden;
-}
-
-/* Ёлка */
-#gameScreen #treeArea {
-    position: absolute;
-    z-index: 2;
-}
-
-/* Игрушки */
-#gameScreen .decoration.placed {
-    position: absolute;
-    z-index: 20;
-    transform: translate(-50%, -50%);
-    touch-action: none;
-    cursor: grab;
-}
-
-/* Игрушка во время перетаскивания */
-.decoration.dragging {
-    position: fixed;
-    z-index: 1000;
-    pointer-events: none;
-    transform: none;
-    touch-action: none;
-}
-
-/* Поздравительная плашка поверх ёлки и игрушек */
-#gameScreen #gameResult {
-    position: absolute;
-    z-index: 100;
-}
-
-/* Возвращаем белые панели на прежнее место */
-.white-panel {
-    left: 5%;
-    width: 90%;
-}
-
-/* Уменьшаем ёлку на экране игры */
-#gameScreen .tree-area {
-    transform: scale(0.78);
-    transform-origin: top center;
-}
-
-/* На маленьких экранах делаем ёлку немного компактнее */
-@media (max-width: 400px) {
+    /* Уменьшаем настоящую область ёлки по её ID */
+    #gameScreen #treeArea,
     #gameScreen .tree-area {
+        top: 27%;
+        left: 5%;
+        width: 90%;
+        height: 55%;
         transform: scale(0.72);
         transform-origin: top center;
+    }
+
+    /* Панель игрушек */
+    #gameScreen .decoration-tray {
+        bottom: 10%;
+        left: 2%;
+        width: 96%;
+        height: 12%;
+    }
+
+    /* Кнопка Назад остаётся над остальными элементами */
+    #gameScreen .back-button {
+        top: 15px;
+        left: 15px;
+        z-index: 1000;
+    }
+}
+
+/* Очень узкие телефоны */
+@media (max-width: 380px) {
+    #gameScreen #treeArea,
+    #gameScreen .tree-area {
+        transform: scale(0.65);
+        transform-origin: top center;
+    }
+
+    #gameScreen h1 {
+        font-size: 23px;
     }
 }
