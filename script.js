@@ -182,8 +182,8 @@ function openVideo() {
     // Останавливаем музыку на время видео
     stopMusic();
 
-    // Показываем кнопку «Далее»
-    skipButton.classList.remove("hidden");
+    // Скрываем кнопку до полного окончания видео
+    skipButton.classList.add("hidden");
     skipButton.textContent = "Далее";
 
     video.currentTime = 0;
@@ -192,20 +192,20 @@ function openVideo() {
 
     if (playPromise !== undefined) {
         playPromise.catch(() => {
-            // Если видео не запустилось автоматически,
-            // пользователь может нажать «Далее».
+            // Если браузер не смог запустить видео,
+            // кнопка не появится до события окончания видео.
         });
     }
 }
 
 function finishVideo() {
+    // Переход возможен только с экрана видео
     if (!screens.video.classList.contains("active")) {
         return;
     }
 
-    if (videoTimer) {
-        clearTimeout(videoTimer);
-        videoTimer = null;
+    if (!video.ended) {
+        return;
     }
 
     video.pause();
@@ -218,11 +218,12 @@ function finishVideo() {
 
 document.getElementById("continueButton").addEventListener("click", openVideo);
 
+// Кнопка «Далее» переводит на экран пожелания
 skipButton.addEventListener("click", finishVideo);
 
-// Видео заканчивается, но экран не переключается автоматически.
+// Кнопка появляется только после полного окончания видео
 video.addEventListener("ended", () => {
-    // Остаёмся на экране видео до нажатия «Далее».
+    skipButton.classList.remove("hidden");
 });
 
 // ======================================
