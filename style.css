@@ -50,8 +50,6 @@ button {
     to { opacity: 1; }
 }
 
-/* ФОТОГРАФИЧЕСКИЕ ЭКРАНЫ */
-
 .photo-screen {
     background-position: center;
     background-size: cover;
@@ -65,8 +63,6 @@ button {
     background: rgba(3, 15, 30, 0.12);
     pointer-events: none;
 }
-
-/* СНЕГ */
 
 .snow {
     position: absolute;
@@ -91,8 +87,6 @@ button {
         transform: translate3d(35px, 110vh, 0);
     }
 }
-
-/* БЕЛЫЕ ПАНЕЛИ */
 
 .white-panel {
     position: absolute;
@@ -132,8 +126,6 @@ button {
     height: 25%;
 }
 
-/* ГОЛУБЫЕ КНОПКИ */
-
 .blue-button {
     background: #0a7b9e;
     color: white;
@@ -157,8 +149,6 @@ button {
     left: 17.5%;
     bottom: 8%;
 }
-
-/* ПАРОЛЬ */
 
 .password-indicator {
     position: absolute;
@@ -222,8 +212,6 @@ button {
     font-size: 17px;
 }
 
-/* ВИДЕО */
-
 .video-screen {
     background: #000;
     display: none;
@@ -253,8 +241,6 @@ button {
 .hidden {
     display: none !important;
 }
-
-/* ИГРА */
 
 .game-screen {
     background: #06243a;
@@ -290,8 +276,6 @@ button {
     font-weight: bold;
 }
 
-/* ОБЛАСТЬ ЁЛКИ */
-
 .tree-area {
     position: absolute;
     top: 20%;
@@ -309,8 +293,6 @@ button {
     overflow: visible;
 }
 
-/* ЯРУСЫ ЁЛКИ */
-
 .tree-layer {
     position: absolute;
     left: 50%;
@@ -325,41 +307,39 @@ button {
 
 .layer1 {
     top: 7%;
-    border-left-width: clamp(42px, 13vw, 65px);
-    border-right-width: clamp(42px, 13vw, 65px);
-    border-bottom-width: clamp(85px, 25vw, 125px);
+    border-left-width: 65px;
+    border-right-width: 65px;
+    border-bottom-width: 125px;
     border-bottom-color: #08713b;
     z-index: 1;
 }
 
 .layer2 {
     top: 21%;
-    border-left-width: clamp(60px, 18vw, 92px);
-    border-right-width: clamp(60px, 18vw, 92px);
-    border-bottom-width: clamp(105px, 31vw, 155px);
+    border-left-width: 92px;
+    border-right-width: 92px;
+    border-bottom-width: 155px;
     border-bottom-color: #08713b;
     z-index: 2;
 }
 
 .layer3 {
     top: 39%;
-    border-left-width: clamp(78px, 23vw, 120px);
-    border-right-width: clamp(78px, 23vw, 120px);
-    border-bottom-width: clamp(115px, 34vw, 170px);
+    border-left-width: 120px;
+    border-right-width: 120px;
+    border-bottom-width: 170px;
     border-bottom-color: #08713b;
     z-index: 3;
 }
 
 .layer4 {
-    top: 54%;
-    border-left-width: clamp(95px, 28vw, 145px);
-    border-right-width: clamp(95px, 28vw, 145px);
-    border-bottom-width: clamp(100px, 27vw, 145px);
+    top: 57%;
+    border-left-width: 145px;
+    border-right-width: 145px;
+    border-bottom-width: 170px;
     border-bottom-color: #08713b;
     z-index: 4;
 }
-
-/* ЗВЕЗДА */
 
 .tree-star {
     position: absolute;
@@ -372,12 +352,10 @@ button {
     text-shadow: 0 0 12px #ffd75e;
 }
 
-/* СТВОЛ — ПОВЕРХ НИЖНЕГО ЯРУСА */
-
 .tree-trunk {
     position: absolute;
-    z-index: 5;
-    bottom: 3px;
+    z-index: 1;
+    bottom: 8px;
     left: 50%;
     transform: translateX(-50%);
     width: 40px;
@@ -385,8 +363,6 @@ button {
     background: #704323;
     border-radius: 5px;
 }
-
-/* СНЕЖНАЯ ПОДСТАВКА */
 
 .tree-snow {
     position: absolute;
@@ -398,8 +374,6 @@ button {
     background: #d7edfa;
     border-radius: 50%;
 }
-
-/* ПОДЛОЖКА С ИГРУШКАМИ */
 
 .decoration-tray {
     position: absolute;
@@ -416,8 +390,6 @@ button {
     justify-items: center;
     z-index: 5;
 }
-
-/* ИГРУШКИ */
 
 .decoration {
     width: 34px;
@@ -462,37 +434,26 @@ button {
     transform: translate(-50%, -50%);
 }
 
-/* ПОЗДРАВЛЕНИЕ ПОСЛЕ ЗАВЕРШЕНИЯ */
-
 .game-result {
     position: absolute;
     z-index: 20;
-    top: 37%;
+    top: 40%;
     left: 5%;
     width: 90%;
-    padding: 20px 14px;
-    background: rgba(255,255,255,0.96);
+    padding: 20px 10px;
+    background: rgba(255,255,255,0.94);
     border-radius: 20px;
-    color: #b51f35;
+    color: red;
     font-weight: bold;
-    font-size: 24px;
+    font-size: 25px;
     line-height: 1.5;
-    box-shadow: 0 5px 25px rgba(0,0,0,0.3);
-}
-
-.result-message {
-    text-align: center;
 }
 
 .save-tree-button {
-    display: block;
-    width: 100%;
-    margin-top: 18px;
+    width: 95%;
     font-size: 16px;
-    padding: 13px 10px;
+    padding: 12px 8px;
 }
-
-/* КНОПКА ГОТОВО */
 
 .done-button {
     display: none;
@@ -508,29 +469,6 @@ button {
     display: block;
 }
 
-/* КНОПКА НАЗАД */
-
-.back-button {
-    position: absolute;
-    z-index: 50;
-    top: 14px;
-    left: 12px;
-    padding: 10px 16px;
-    border-radius: 18px;
-    background: rgba(10, 123, 158, 0.95);
-    color: white;
-    font-size: 15px;
-    font-weight: bold;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
-}
-
-.back-button:active {
-    transform: scale(0.95);
-    background: #086582;
-}
-
-/* НЕБОЛЬШИЕ ЭКРАНЫ */
-
 @media (max-height: 650px) {
     .keypad {
         top: 31%;
@@ -544,41 +482,10 @@ button {
     }
 
     .tree-area {
-        height: 53%;
+        height: 49%;
     }
 
     .decoration-tray {
         bottom: 9%;
-    }
-
-    .game-result {
-        top: 32%;
-        padding: 14px 10px;
-        font-size: 20px;
-    }
-
-    .save-tree-button {
-        margin-top: 10px;
-        font-size: 14px;
-    }
-}
-
-@media (max-width: 380px) {
-    .game-screen h1 {
-        font-size: 24px;
-    }
-
-    .decoration {
-        width: 30px;
-        height: 30px;
-        font-size: 26px;
-    }
-
-    .game-result {
-        font-size: 21px;
-    }
-
-    .save-tree-button {
-        font-size: 14px;
     }
 }
