@@ -34,7 +34,7 @@ let passwordCheckTimer = null;
 const decorations = ["🔴", "🟡", "🔵", "🟣", "⭐", "🎀", "🟢", "❄️", "🧡", "💗"];
 const totalDecorations = decorations.length;
 
-// Переключение экранов
+// ПЕРЕКЛЮЧЕНИЕ ЭКРАНОВ
 function showScreen(screenName) {
     Object.values(screens).forEach(screen => {
         if (screen) screen.classList.remove("active");
@@ -50,7 +50,7 @@ function showScreen(screenName) {
     }
 }
 
-// Пароль
+// ПАРОЛЬ
 function updatePasswordIndicator() {
     if (!passwordIndicator) return;
 
@@ -70,6 +70,10 @@ function checkPassword() {
     passwordCheckTimer = null;
 
     if (enteredPassword === CORRECT_PASSWORD) {
+        if (passwordMessage) {
+            passwordMessage.textContent = "";
+        }
+
         showScreen("start");
 
         if (backgroundMusic) {
@@ -97,47 +101,49 @@ function checkPassword() {
     }
 }
 
-// Обработчик цифровой клавиатуры
+// ОБРАБОТКА КНОПОК ПАРОЛЯ
 if (passwordKeypad) {
-    passwordKeypad.addEventListener("click", event => {
-        const button = event.target.closest("button");
+    passwordKeypad.querySelectorAll("button").forEach(button => {
+        button.addEventListener("click", event => {
+            event.preventDefault();
 
-        if (!button || !passwordKeypad.contains(button)) return;
-
-        if (passwordCheckTimer !== null) {
-            clearTimeout(passwordCheckTimer);
-            passwordCheckTimer = null;
-        }
-
-        const number = button.dataset.number;
-        const action = button.dataset.action;
-
-        if (action === "clear") {
-            resetPassword();
-            return;
-        }
-
-        if (action === "delete") {
-            enteredPassword = enteredPassword.slice(0, -1);
-            updatePasswordIndicator();
-            return;
-        }
-
-        if (number !== undefined) {
-            if (!/^\d$/.test(number)) return;
-            if (enteredPassword.length >= 4) return;
-
-            enteredPassword += number;
-            updatePasswordIndicator();
-
-            if (enteredPassword.length === 4) {
-                passwordCheckTimer = setTimeout(checkPassword, 200);
+            if (passwordCheckTimer !== null) {
+                clearTimeout(passwordCheckTimer);
+                passwordCheckTimer = null;
             }
-        }
+
+            const number = button.getAttribute("data-number");
+            const action = button.getAttribute("data-action");
+
+            if (action === "clear") {
+                resetPassword();
+                return;
+            }
+
+            if (action === "delete") {
+                enteredPassword = enteredPassword.slice(0, -1);
+                updatePasswordIndicator();
+                return;
+            }
+
+            if (number !== null) {
+                if (!/^\d$/.test(number)) return;
+                if (enteredPassword.length >= 4) return;
+
+                enteredPassword += number;
+                updatePasswordIndicator();
+
+                if (enteredPassword.length === 4) {
+                    passwordCheckTimer = setTimeout(checkPassword, 200);
+                }
+            }
+        });
     });
+} else {
+    console.error("Ошибка: не найдена клавиатура с id keypad");
 }
 
-// Навигация
+// НАВИГАЦИЯ
 if (continueButton) {
     continueButton.addEventListener("click", () => showScreen("wish1"));
 }
@@ -154,7 +160,7 @@ if (gameButton) {
     gameButton.addEventListener("click", () => showScreen("game"));
 }
 
-// Кнопки возврата
+// КНОПКИ НАЗАД
 document.querySelectorAll("[data-back]").forEach(button => {
     button.addEventListener("click", () => {
         const target = button.dataset.back;
@@ -165,15 +171,18 @@ document.querySelectorAll("[data-back]").forEach(button => {
     });
 });
 
-// Снег
+// СНЕГ
 function createSnow() {
-    document.querySelectorAll(".snowflake").forEach(snowflake => snowflake.remove());
+    document.querySelectorAll(".snowflake").forEach(snowflake => {
+        snowflake.remove();
+    });
 
     Object.values(screens).forEach(screen => {
         if (!screen) return;
 
         for (let i = 0; i < 45; i++) {
             const snowflake = document.createElement("div");
+
             snowflake.className = "snowflake";
             snowflake.textContent = "❄";
 
@@ -189,7 +198,7 @@ function createSnow() {
 
 createSnow();
 
-// Игра с ёлкой
+// ИГРА С ЁЛКОЙ
 function startGame() {
     if (!decorationTray || !treeArea) return;
 
@@ -225,6 +234,7 @@ function startGame() {
     updateProgress();
 }
 
+// ПЕРЕТАСКИВАНИЕ ИГРУШЕК
 function addDragEvents(decoration) {
     let dragging = false;
     let pointerOffsetX = 0;
@@ -297,6 +307,7 @@ function addDragEvents(decoration) {
 
         dragging = false;
         decoration.classList.remove("dragging");
+
         decoration.style.position = "";
         decoration.style.left = "";
         decoration.style.top = "";
@@ -304,6 +315,7 @@ function addDragEvents(decoration) {
     });
 }
 
+// ПРОГРЕСС ИГРЫ
 function updateProgress() {
     if (!treeArea || !progressLabel || !doneButton) return;
 
@@ -320,7 +332,7 @@ function updateProgress() {
     }
 }
 
-// Завершение игры
+// ЗАВЕРШЕНИЕ ИГРЫ
 if (doneButton) {
     doneButton.addEventListener("click", () => {
         if (!treeArea) return;
@@ -342,7 +354,7 @@ if (doneButton) {
     });
 }
 
-// Сохранение ёлки
+// СОХРАНЕНИЕ ЁЛКИ
 if (saveTreeButton) {
     saveTreeButton.addEventListener("click", () => {
         const canvas = document.createElement("canvas");
