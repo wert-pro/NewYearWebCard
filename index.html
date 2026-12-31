@@ -1,104 +1,191 @@
 
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport"
-        content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#071e36">
-  <title>С Новым 2027 годом!</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#071e36">
+    <title>Новогодняя открытка 2027</title>
+    <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
-  <main id="app">
 
-    <section id="passwordScreen" class="screen active">
-      <div class="content">
-        <h1>🎄 С Новым годом!</h1>
-        <p>Введи секретный код</p>
-        <div id="passwordDots" class="dots">○ ○ ○ ○</div>
-        <p id="passwordMessage"></p>
-        <div class="keyboard">
-          <button data-key="1">1</button>
-          <button data-key="2">2</button>
-          <button data-key="3">3</button>
-          <button data-key="4">4</button>
-          <button data-key="5">5</button>
-          <button data-key="6">6</button>
-          <button data-key="7">7</button>
-          <button data-key="8">8</button>
-          <button data-key="9">9</button>
-          <button data-key="DEL">⌫</button>
-          <button data-key="0">0</button>
-          <button data-key="OK">✓</button>
+<main id="app">
+
+    <button id="backButton" class="blue-button back-button hidden">
+        ← Назад
+    </button>
+
+    <!-- ЭКРАН ПАРОЛЯ -->
+
+    <section id="passwordScreen" class="screen photo-screen active" data-photo="scene1.jpg">
+
+        <div class="snow"></div>
+
+        <div class="white-panel password-panel">
+            <h2>Введите пароль</h2>
         </div>
-      </div>
-    </section>
 
-    <section id="startScreen" class="screen">
-      <div class="content">
-        <h1>✨ 2027 ✨</h1>
-        <p>Для тебя приготовлено кое-что особенное...</p>
-        <button id="continueButton" class="main-button">Открыть открытку</button>
-      </div>
-    </section>
-
-    <section id="wish1" class="screen photo-screen" data-photo="scene1.jpg">
-      <div class="photo-overlay">
-        <h1>С Новым годом! 🎄</h1>
-        <p>Пусть этот год принесёт много радости и счастливых моментов.</p>
-        <button class="main-button next-button" data-next="wish2">Дальше →</button>
-      </div>
-    </section>
-
-    <section id="wish2" class="screen photo-screen" data-photo="scene2.jpg">
-      <div class="photo-overlay">
-        <h1>✨ Мечтай!</h1>
-        <p>Пусть самые заветные желания обязательно сбудутся.</p>
-        <button class="main-button next-button" data-next="wish3">Дальше →</button>
-      </div>
-    </section>
-
-    <section id="wish3" class="screen photo-screen" data-photo="scene3.jpg">
-      <div class="photo-overlay">
-        <h1>❤️ Счастья!</h1>
-        <p>Пусть рядом всегда будут близкие люди, тепло и любовь.</p>
-        <button class="main-button next-button" data-next="finalScreen">Дальше →</button>
-      </div>
-    </section>
-
-    <section id="finalScreen" class="screen photo-screen" data-photo="scene4.jpg">
-      <div class="photo-overlay">
-        <h1>Счастливого 2027 года!</h1>
-        <p>Пусть каждый день будет особенным! 🎁</p>
-        <button class="main-button" id="gameButton">Украсить ёлку 🎄</button>
-      </div>
-    </section>
-
-    <section id="gameScreen" class="screen photo-screen" data-photo="scene5.jpg">
-      <div class="game-panel">
-        <h1>Укрась свою ёлку!</h1>
-        <div id="tree" class="tree">
-          <div class="tree-star">⭐</div>
-          <div class="tree-part">🎄</div>
+        <div class="password-indicator" id="passwordIndicator">
+            <span></span><span></span><span></span><span></span>
         </div>
-        <div class="decorations">
-          <button data-decoration="🔴">🔴</button>
-          <button data-decoration="🟡">🟡</button>
-          <button data-decoration="🔵">🔵</button>
-          <button data-decoration="🎀">🎀</button>
-          <button data-decoration="✨">✨</button>
+
+        <div class="keypad">
+
+            <button data-key="1">1</button>
+            <button data-key="2">2</button>
+            <button data-key="3">3</button>
+
+            <button data-key="4">4</button>
+            <button data-key="5">5</button>
+            <button data-key="6">6</button>
+
+            <button data-key="7">7</button>
+            <button data-key="8">8</button>
+            <button data-key="9">9</button>
+
+            <button data-key="CLEAR">C</button>
+            <button data-key="0">0</button>
+            <button data-key="OK" aria-label="Подтвердить">✓</button>
+
         </div>
-        <button id="saveButton" class="main-button">Сохранить ёлку</button>
-        <button id="backButton" class="main-button">В начало</button>
-      </div>
+
+        <p id="passwordMessage" class="password-message"></p>
+
     </section>
 
-    <div id="snow" aria-hidden="true"></div>
-    <audio id="music" src="media/christmas-music.mp3" loop preload="auto"></audio>
-    <button id="musicButton" class="music-button" aria-label="Музыка">🔊</button>
+    <!-- НАЧАЛЬНЫЙ ЭКРАН -->
 
-  </main>
-  <script src="script.js"></script>
+    <section id="startScreen" class="screen photo-screen" data-photo="scene2.jpg">
+
+        <div class="snow"></div>
+
+        <div class="white-panel start-panel">
+            <h2>Новогодняя открытка<br>начинается!</h2>
+        </div>
+
+        <button id="continueButton" class="blue-button bottom-button">
+            Продолжить
+        </button>
+
+    </section>
+
+    <!-- ПЕРВОЕ ПОЖЕЛАНИЕ -->
+
+    <section id="wish1Screen" class="screen photo-screen" data-photo="scene3.jpg">
+
+        <div class="snow"></div>
+
+        <div class="white-panel greeting-panel">
+            <h2>Пусть Новый год принесёт<br>радость, тепло и чудеса!</h2>
+        </div>
+
+        <button id="wish1Button" class="blue-button bottom-button">
+            Дальше
+        </button>
+
+    </section>
+
+    <!-- ВТОРОЕ ПОЖЕЛАНИЕ -->
+
+    <section id="wish2Screen" class="screen photo-screen" data-photo="scene4.jpg">
+
+        <div class="snow"></div>
+
+        <div class="white-panel greeting-panel">
+            <h2>Пусть каждый день будет<br>наполнен счастьем и улыбками!</h2>
+        </div>
+
+        <button id="wish2Button" class="blue-button bottom-button">
+            Дальше
+        </button>
+
+    </section>
+
+    <!-- ФИНАЛЬНЫЙ ЭКРАН -->
+
+    <section id="finalScreen" class="screen photo-screen" data-photo="scene5.jpg">
+
+        <div class="snow"></div>
+
+        <div class="white-panel greeting-panel">
+            <h2>С Новым годом!<br>Пусть мечты сбываются!</h2>
+        </div>
+
+        <button id="gameButton" class="blue-button bottom-button">
+            Поиграть!
+        </button>
+
+    </section>
+
+    <!-- ИГРА С ЁЛКОЙ -->
+
+    <section id="gameScreen" class="screen game-screen">
+
+        <h1>Наряди ёлку!</h1>
+
+        <p class="game-info" id="gameInfo">
+            Перетаскивай украшения на ёлку
+        </p>
+
+        <p class="progress-label" id="progressLabel">
+            Украшения: 0/10
+        </p>
+
+        <div class="tree-area" id="treeArea">
+
+            <div class="tree">
+
+                <div class="tree-star">★</div>
+
+                <div class="tree-layer layer1"></div>
+                <div class="tree-layer layer2"></div>
+                <div class="tree-layer layer3"></div>
+                <div class="tree-layer layer4"></div>
+
+                <div class="tree-trunk"></div>
+                <div class="tree-snow"></div>
+
+            </div>
+
+        </div>
+
+        <div class="decoration-tray" id="decorationTray"></div>
+
+        <div id="gameResult" class="game-result hidden">
+
+            Какая красивая ёлка!<br><br>
+
+            С Новым годом! ✨
+
+            <br><br>
+
+            <button id="saveTreeButton" class="blue-button save-tree-button">
+                Сохранить ёлку
+            </button>
+
+        </div>
+
+        <button id="doneButton" class="blue-button done-button">
+            Готово!
+        </button>
+
+    </section>
+
+</main>
+
+<!-- ФОНОВАЯ МУЗЫКА -->
+
+<audio
+    id="backgroundMusic"
+    src="media/christmas-music.mp3"
+    loop
+    preload="auto">
+</audio>
+
+<script src="script.js"></script>
+
 </body>
 </html>
