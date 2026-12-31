@@ -29,6 +29,7 @@ const backgroundMusic = document.getElementById("backgroundMusic");
 
 let videoTimer = null;
 let enteredPassword = "";
+let videoFinished = false;
 
 // ======================================
 // МУЗЫКА
@@ -37,12 +38,17 @@ let enteredPassword = "";
 function startMusic() {
     backgroundMusic.volume = 0.35;
 
+    // Не запускаем музыку повторно, если она уже играет
+    if (!backgroundMusic.paused) {
+        return;
+    }
+
     const playPromise = backgroundMusic.play();
 
     if (playPromise !== undefined) {
         playPromise.catch(() => {
-            // iPhone может запретить автоматический запуск.
-            // Повторная попытка будет при нажатии пользователя.
+            // Браузер может ограничивать воспроизведение.
+            // Повторная попытка будет при следующем нажатии пользователя.
         });
     }
 }
@@ -144,7 +150,7 @@ function checkPassword() {
 
         showScreen("start");
 
-        // Запуск музыки после ввода пароля
+        // Музыка запускается после действия пользователя
         startMusic();
     } else {
         passwordMessage.textContent = "Неверный пароль";
@@ -179,8 +185,10 @@ document.querySelectorAll(".keypad button").forEach(button => {
 function openVideo() {
     showScreen("video");
 
-    // Останавливаем музыку на время видео
-    stopMusic();
+    // Музыку НЕ останавливаем.
+    // Она продолжает играть одновременно с видео.
+
+    videoFinished = false;
 
     // Скрываем кнопку до полного окончания видео
     skipButton.classList.add("hidden");
@@ -192,19 +200,18 @@ function openVideo() {
 
     if (playPromise !== undefined) {
         playPromise.catch(() => {
-            // Если браузер не смог запустить видео,
-            // кнопка не появится до события окончания видео.
+            // Если видео не запускается, кнопка не появится,
+            // пока видео действительно не закончится.
         });
     }
 }
 
 function finishVideo() {
-    // Переход возможен только с экрана видео
     if (!screens.video.classList.contains("active")) {
         return;
     }
 
-    if (!video.ended) {
+    if (!videoFinished) {
         return;
     }
 
@@ -212,17 +219,17 @@ function finishVideo() {
 
     showScreen("wish1");
 
-    // Снова включаем музыку
+    // Музыка продолжает играть без перезапуска
     startMusic();
 }
 
 document.getElementById("continueButton").addEventListener("click", openVideo);
 
-// Кнопка «Далее» переводит на экран пожелания
 skipButton.addEventListener("click", finishVideo);
 
-// Кнопка появляется только после полного окончания видео
+// Кнопка появляется только после окончания видео
 video.addEventListener("ended", () => {
+    videoFinished = true;
     skipButton.classList.remove("hidden");
 });
 
@@ -231,17 +238,14 @@ video.addEventListener("ended", () => {
 // ======================================
 
 document.getElementById("wish1Button").addEventListener("click", () => {
-    startMusic();
     showScreen("wish2");
 });
 
 document.getElementById("wish2Button").addEventListener("click", () => {
-    startMusic();
     showScreen("final");
 });
 
 document.getElementById("gameButton").addEventListener("click", () => {
-    startMusic();
     showScreen("game");
 });
 
