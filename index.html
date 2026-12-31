@@ -22,22 +22,28 @@
         </div>
 
         <div class="password-indicator" id="passwordIndicator">
-            <span></span><span></span><span></span><span></span>
+            <span></span>
+            <span></span>
+            <span></span>
+            <span></span>
         </div>
 
         <div class="keypad" id="keypad">
-            <button data-number="1">1</button>
-            <button data-number="2">2</button>
-            <button data-number="3">3</button>
-            <button data-number="4">4</button>
-            <button data-number="5">5</button>
-            <button data-number="6">6</button>
-            <button data-number="7">7</button>
-            <button data-number="8">8</button>
-            <button data-number="9">9</button>
-            <button data-action="clear">C</button>
-            <button data-number="0">0</button>
-            <button data-action="delete">⌫</button>
+            <button type="button" data-number="1">1</button>
+            <button type="button" data-number="2">2</button>
+            <button type="button" data-number="3">3</button>
+
+            <button type="button" data-number="4">4</button>
+            <button type="button" data-number="5">5</button>
+            <button type="button" data-number="6">6</button>
+
+            <button type="button" data-number="7">7</button>
+            <button type="button" data-number="8">8</button>
+            <button type="button" data-number="9">9</button>
+
+            <button type="button" data-action="clear">C</button>
+            <button type="button" data-number="0">0</button>
+            <button type="button" data-action="delete">⌫</button>
         </div>
 
         <p class="password-message" id="passwordMessage"></p>
@@ -51,7 +57,7 @@
             <h2>С Новым 2027 годом! 🎄✨</h2>
         </div>
 
-        <button id="continueButton" class="blue-button bottom-button">
+        <button type="button" id="continueButton" class="blue-button bottom-button">
             Продолжить
         </button>
     </section>
@@ -60,13 +66,17 @@
     <section id="wish1Screen" class="screen photo-screen"
         style="background-image: url('media/scene3.jpg');">
 
-        <button class="blue-button back-button" data-back="start">← Назад</button>
+        <button type="button" class="blue-button back-button" data-back="start">
+            ← Назад
+        </button>
 
         <div class="white-panel greeting-panel">
-            <h2>Пусть новый год принесёт много радости, счастья и незабываемых моментов! ❤️</h2>
+            <h2>
+                Пусть новый год принесёт много радости, счастья и незабываемых моментов! ❤️
+            </h2>
         </div>
 
-        <button id="wish1Button" class="blue-button bottom-button">
+        <button type="button" id="wish1Button" class="blue-button bottom-button">
             Дальше
         </button>
     </section>
@@ -75,13 +85,17 @@
     <section id="wish2Screen" class="screen photo-screen"
         style="background-image: url('media/scene4.jpg');">
 
-        <button class="blue-button back-button" data-back="wish1">← Назад</button>
+        <button type="button" class="blue-button back-button" data-back="wish1">
+            ← Назад
+        </button>
 
         <div class="white-panel greeting-panel">
-            <h2>Пусть все мечты сбываются, рядом будут любимые люди, а каждый день будет наполнен теплом! ✨</h2>
+            <h2>
+                Пусть все мечты сбываются, рядом будут любимые люди, а каждый день будет наполнен теплом! ✨
+            </h2>
         </div>
 
-        <button id="wish2Button" class="blue-button bottom-button">
+        <button type="button" id="wish2Button" class="blue-button bottom-button">
             Дальше
         </button>
     </section>
@@ -90,13 +104,17 @@
     <section id="finalScreen" class="screen photo-screen"
         style="background-image: url('media/scene5.jpg');">
 
-        <button class="blue-button back-button" data-back="wish2">← Назад</button>
+        <button type="button" class="blue-button back-button" data-back="wish2">
+            ← Назад
+        </button>
 
         <div class="white-panel greeting-panel">
-            <h2>С Новым годом! Пусть 2027 год станет особенным! 🎉</h2>
+            <h2>
+                С Новым годом! Пусть 2027 год станет особенным! 🎉
+            </h2>
         </div>
 
-        <button id="gameButton" class="blue-button bottom-button">
+        <button type="button" id="gameButton" class="blue-button bottom-button">
             Нарядить ёлку 🎄
         </button>
     </section>
@@ -104,7 +122,9 @@
     <!-- Игра -->
     <section id="gameScreen" class="screen game-screen">
 
-        <button class="blue-button back-button" data-back="final">← Назад</button>
+        <button type="button" class="blue-button back-button" data-back="final">
+            ← Назад
+        </button>
 
         <h1>Наряди ёлку! 🎄</h1>
 
@@ -118,28 +138,34 @@
 
         <div class="tree-area" id="treeArea">
             <div class="tree" id="tree">
+
                 <div class="tree-star">★</div>
+
                 <div class="tree-layer layer1"></div>
                 <div class="tree-layer layer2"></div>
                 <div class="tree-layer layer3"></div>
                 <div class="tree-layer layer4"></div>
+
                 <div class="tree-trunk"></div>
                 <div class="tree-snow"></div>
+
             </div>
         </div>
 
         <div class="decoration-tray" id="decorationTray"></div>
 
-        <button id="doneButton" class="blue-button done-button">
+        <button type="button" id="doneButton" class="blue-button done-button">
             Готово!
         </button>
 
         <div id="gameResult" class="game-result hidden">
             🎄 Ура! Ёлка наряжена! 🎄
-            <button id="saveTreeButton" class="blue-button save-tree-button">
+
+            <button type="button" id="saveTreeButton" class="blue-button save-tree-button">
                 Сохранить ёлку
             </button>
         </div>
+
     </section>
 
 </div>
@@ -151,5 +177,6 @@
 </audio>
 
 <script src="script.js"></script>
+
 </body>
 </html>
