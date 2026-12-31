@@ -500,3 +500,12 @@ button {
         bottom: 9%;
     }
 }
+#gameScreen {
+    position: relative;
+}
+
+#gameScreen .decoration.placed {
+    position: absolute;
+    z-index: 20;
+    transform: translate(-50%, -50%);
+}
