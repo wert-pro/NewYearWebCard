@@ -535,10 +535,11 @@ button {
         height: 11%;
     }
 
+    /* Игрушки немного увеличены */
     #gameScreen .decoration-tray .decoration {
-        width: 34px;
-        height: 34px;
-        font-size: 29px;
+        width: 36px;
+        height: 36px;
+        font-size: 31px;
     }
 
     #gameScreen .decoration.placed {
