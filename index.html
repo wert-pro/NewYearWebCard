@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ru">
 <head>
@@ -11,17 +12,14 @@
 
 <main id="app">
 
-    <!-- ЭКРАН ПАРОЛЯ -->
     <section id="passwordScreen" class="screen photo-screen active" data-photo="scene1.jpg">
         <div class="snow"></div>
         <div class="white-panel password-panel">
             <h2>Введите пароль</h2>
         </div>
-
         <div class="password-indicator" id="passwordIndicator">
             <span></span><span></span><span></span><span></span>
         </div>
-
         <div class="keypad">
             <button data-key="1">1</button>
             <button data-key="2">2</button>
@@ -32,15 +30,13 @@
             <button data-key="7">7</button>
             <button data-key="8">8</button>
             <button data-key="9">9</button>
-            <button data-key="DEL">⌫</button>
+            <button data-key="DEL">DEL</button>
             <button data-key="0">0</button>
-            <button data-key="OK">✓</button>
+            <button data-key="OK" aria-label="Подтвердить">✓</button>
         </div>
-
         <p id="passwordMessage" class="password-message"></p>
     </section>
 
-    <!-- НАЧАЛО -->
     <section id="startScreen" class="screen photo-screen" data-photo="scene2.jpg">
         <div class="snow"></div>
         <div class="white-panel start-panel">
@@ -49,7 +45,6 @@
         <button id="continueButton" class="blue-button bottom-button">Продолжить</button>
     </section>
 
-    <!-- ВИДЕО -->
     <section id="videoScreen" class="screen video-screen">
         <video id="newYearVideo" playsinline preload="auto">
             <source src="media/NewYear2027.mp4" type="video/mp4">
@@ -57,7 +52,6 @@
         <button id="skipButton" class="blue-button skip-button hidden">Пропустить</button>
     </section>
 
-    <!-- ПОЖЕЛАНИЕ 1 -->
     <section id="wish1Screen" class="screen photo-screen" data-photo="scene3.jpg">
         <div class="snow"></div>
         <div class="white-panel greeting-panel">
@@ -66,7 +60,6 @@
         <button id="wish1Button" class="blue-button bottom-button">Дальше</button>
     </section>
 
-    <!-- ПОЖЕЛАНИЕ 2 -->
     <section id="wish2Screen" class="screen photo-screen" data-photo="scene4.jpg">
         <div class="snow"></div>
         <div class="white-panel greeting-panel">
@@ -75,7 +68,6 @@
         <button id="wish2Button" class="blue-button bottom-button">Дальше</button>
     </section>
 
-    <!-- ФИНАЛ -->
     <section id="finalScreen" class="screen photo-screen" data-photo="scene5.jpg">
         <div class="snow"></div>
         <div class="white-panel greeting-panel">
@@ -84,9 +76,8 @@
         <button id="gameButton" class="blue-button bottom-button">Поиграть!</button>
     </section>
 
-    <!-- ИГРА -->
     <section id="gameScreen" class="screen game-screen">
-        <h1>Наряди ёлку! 🎄</h1>
+        <h1>Наряди ёлку!</h1>
         <p class="game-info" id="gameInfo">Перетаскивай украшения на ёлку</p>
         <p class="progress-label" id="progressLabel">Украшения: 0/10</p>
 
@@ -105,10 +96,9 @@
         <div class="decoration-tray" id="decorationTray"></div>
 
         <div id="gameResult" class="game-result hidden">
-            <div class="result-message">
-                Какая красивая ёлка!<br>
-                С Новым годом! ✨
-            </div>
+            Какая красивая ёлка!<br><br>
+            С Новым годом! ✨
+            <br><br>
             <button id="saveTreeButton" class="blue-button save-tree-button">
                 Сохранить ёлку в галерею
             </button>
@@ -120,6 +110,7 @@
 </main>
 
 <audio id="backgroundMusic" src="media/christmas-music.mp3" loop preload="auto"></audio>
+
 <script src="script.js"></script>
 </body>
 </html>
