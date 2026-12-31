@@ -426,7 +426,6 @@ function isTouchingTree(x, y, radius, treeRect) {
         const top = layer.top;
         const bottom = top + layer.height;
 
-        // Широкая сторона сверху, остриё снизу
         const ax = centerX;
         const ay = bottom;
 
@@ -453,7 +452,6 @@ function isTouchingTree(x, y, radius, treeRect) {
         }
     }
 
-    // Проверка ствола
     const trunkLeft = centerX - 20;
     const trunkRight = centerX + 20;
     const trunkTop = treeRect.height - 56;
@@ -465,7 +463,7 @@ function isTouchingTree(x, y, radius, treeRect) {
     return Math.hypot(x - nearestX, y - nearestY) <= tolerance;
 }
 
-// Размещение украшения
+// Размещение украшения в любом месте игровой области
 function placeDecoration(
     decoration,
     clientX,
@@ -478,13 +476,6 @@ function placeDecoration(
 
     const x = clientX - treeRect.left;
     const y = clientY - treeRect.top;
-
-    const decorationRadius = 17;
-
-    if (!isTouchingTree(x, y, decorationRadius, treeRect)) {
-        returnDecoration(decoration, wasPlaced, oldX, oldY);
-        return;
-    }
 
     treeArea.appendChild(decoration);
 
