@@ -211,6 +211,7 @@ backButton.addEventListener("click", () => {
     }
 });
 
+
 // Игра с ёлкой
 
 const decorationData = [
@@ -234,6 +235,7 @@ const doneButton = document.getElementById("doneButton");
 const saveTreeButton = document.getElementById("saveTreeButton");
 
 let placedDecorations = 0;
+
 
 // Начало игры
 function startGame() {
@@ -264,6 +266,7 @@ function startGame() {
     progressLabel.textContent = `Украшения: 0/${TOTAL_DECORATIONS}`;
 }
 
+
 // Перетаскивание украшений
 function addDragEvents(decoration) {
     decoration.addEventListener("pointerdown", event => {
@@ -280,24 +283,31 @@ function addDragEvents(decoration) {
         const oldX = decoration.dataset.x;
         const oldY = decoration.dataset.y;
 
+        // Запоминаем размер игрушки
+        const decorationWidth = rect.width;
+        const decorationHeight = rect.height;
+
+        // Переносим игрушку поверх остальных элементов
         decoration.classList.remove("placed");
         decoration.classList.add("dragging");
 
         decoration.style.position = "fixed";
         decoration.style.left = `${rect.left}px`;
         decoration.style.top = `${rect.top}px`;
+        decoration.style.transform = "none";
 
         document.body.appendChild(decoration);
 
-        const moveDecoration = moveEvent => {
+        // Перемещение за пальцем или мышью
+        function moveDecoration(moveEvent) {
+            moveEvent.preventDefault();
+
             decoration.style.left =
-                `${moveEvent.clientX - rect.width / 2}px`;
+                `${moveEvent.clientX - decorationWidth / 2}px`;
 
             decoration.style.top =
-                `${moveEvent.clientY - rect.height / 2}px`;
-        };
-
-        moveDecoration(event);
+                `${moveEvent.clientY - decorationHeight / 2}px`;
+        }
 
         function stopDragging(upEvent) {
             document.removeEventListener("pointermove", moveDecoration);
@@ -312,7 +322,9 @@ function addDragEvents(decoration) {
                 upEvent.clientY,
                 wasPlaced,
                 oldX,
-                oldY
+                oldY,
+                decorationWidth,
+                decorationHeight
             );
         }
 
@@ -326,13 +338,17 @@ function addDragEvents(decoration) {
             returnDecoration(decoration, wasPlaced, oldX, oldY);
         }
 
-        document.addEventListener("pointermove", moveDecoration);
+        document.addEventListener("pointermove", moveDecoration, {
+            passive: false
+        });
+
         document.addEventListener("pointerup", stopDragging);
         document.addEventListener("pointercancel", cancelDragging);
     });
 }
 
-// Возвращение игрушки
+
+// Возвращение игрушки на прежнее место
 function returnDecoration(decoration, wasPlaced, oldX, oldY) {
     if (wasPlaced) {
         screens.game.appendChild(decoration);
@@ -343,6 +359,7 @@ function returnDecoration(decoration, wasPlaced, oldX, oldY) {
         decoration.style.position = "absolute";
         decoration.style.left = oldX;
         decoration.style.top = oldY;
+        decoration.style.transform = "translate(-50%, -50%)";
 
         decoration.dataset.x = oldX;
         decoration.dataset.y = oldY;
@@ -355,23 +372,43 @@ function returnDecoration(decoration, wasPlaced, oldX, oldY) {
         decoration.style.position = "";
         decoration.style.left = "";
         decoration.style.top = "";
+        decoration.style.transform = "";
     }
 }
 
-// Размещение украшения по всему экрану игры
+
+// Размещение игрушки в любой точке игрового экрана
 function placeDecoration(
     decoration,
     clientX,
     clientY,
     wasPlaced,
     oldX,
-    oldY
+    oldY,
+    decorationWidth,
+    decorationHeight
 ) {
     const gameRect = screens.game.getBoundingClientRect();
 
-    const x = clientX - gameRect.left;
-    const y = clientY - gameRect.top;
+    // Координаты относительно всего игрового экрана
+    let x = clientX - gameRect.left;
+    let y = clientY - gameRect.top;
 
+    // Не даём игрушке выйти за границы экрана
+    const halfWidth = decorationWidth / 2;
+    const halfHeight = decorationHeight / 2;
+
+    x = Math.max(
+        halfWidth,
+        Math.min(x, gameRect.width - halfWidth)
+    );
+
+    y = Math.max(
+        halfHeight,
+        Math.min(y, gameRect.height - halfHeight)
+    );
+
+    // Игрушка размещается непосредственно на игровом экране
     screens.game.appendChild(decoration);
 
     decoration.classList.remove("dragging");
@@ -393,6 +430,7 @@ function placeDecoration(
     updateProgress();
 }
 
+
 // Обновление счётчика
 function updateProgress() {
     progressLabel.textContent =
@@ -405,12 +443,14 @@ function updateProgress() {
     }
 }
 
+
 // Кнопка завершения игры
 doneButton.addEventListener("click", () => {
     if (placedDecorations === TOTAL_DECORATIONS) {
         gameResult.classList.remove("hidden");
     }
 });
+
 
 // Создание изображения ёлки
 function createTreeImage() {
@@ -472,7 +512,7 @@ function createTreeImage() {
     ctx.textAlign = "center";
     ctx.fillText("★", 350, 105);
 
-    // Игрушки по всему экрану игры
+    // Игрушки в любой точке игрового экрана
     const gameRect = screens.game.getBoundingClientRect();
 
     screens.game.querySelectorAll(".decoration.placed").forEach(decoration => {
@@ -498,6 +538,7 @@ function createTreeImage() {
 
     return canvas;
 }
+
 
 // Сохранение ёлки
 function saveTreeImage() {
