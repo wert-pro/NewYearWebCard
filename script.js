@@ -128,8 +128,7 @@ function checkPassword() {
     }
 }
 
-// Обработка кнопок пароля
-// ВАЖНО: пароль проверяется только после нажатия ✓
+// Пароль проверяется только после нажатия ✓
 document.querySelectorAll(".keypad button").forEach(button => {
     button.addEventListener("click", () => {
         const key = button.dataset.key;
