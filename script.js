@@ -389,26 +389,14 @@ function isTouchingTree(x, y, radius, treeRect) {
         }
     ];
 
-    const points = [
-        [x, y],
-        [x - radius, y],
-        [x + radius, y],
-        [x, y - radius],
-        [x, y + radius],
-        [x - radius * 0.7, y - radius * 0.7],
-        [x + radius * 0.7, y - radius * 0.7],
-        [x - radius * 0.7, y + radius * 0.7],
-        [x + radius * 0.7, y + radius * 0.7]
-    ];
+    // Увеличенная область проверки вокруг шарика
+    const allowedRadius = radius + 7;
 
-    for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 8) {
-        points.push([
-            x + Math.cos(angle) * radius,
-            y + Math.sin(angle) * radius
-        ]);
-    }
+    // Проверяем окружность шарика с большим количеством точек
+    for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 36) {
+        const pointX = x + Math.cos(angle) * allowedRadius;
+        const pointY = y + Math.sin(angle) * allowedRadius;
 
-    for (const [pointX, pointY] of points) {
         for (const layer of layers) {
             const progress =
                 (pointY - layer.top) / layer.height;
@@ -432,7 +420,22 @@ function isTouchingTree(x, y, radius, treeRect) {
         }
     }
 
-    return false;
+    // Дополнительная проверка центра шарика
+    return layers.some(layer => {
+        const progress = (y - layer.top) / layer.height;
+
+        if (progress < 0 || progress > 1) {
+            return false;
+        }
+
+        const currentHalfWidth =
+            layer.halfWidth * (1 - progress);
+
+        return (
+            x >= centerX - currentHalfWidth - allowedRadius &&
+            x <= centerX + currentHalfWidth + allowedRadius
+        );
+    });
 }
 
 // Размещение украшения
