@@ -342,7 +342,7 @@ function updateProgress() {
     }
 }
 
-// Поздравление появляется сразу после нажатия «Готово!»
+// Кнопка «Готово!» — поздравление появляется сразу
 doneButton.addEventListener("click", () => {
     if (placedCount !== TOTAL_DECORATIONS) {
         gameInfo.textContent = "Сначала повесь все 10 украшений!";
@@ -357,7 +357,7 @@ doneButton.addEventListener("click", () => {
     gameResult.classList.remove("hidden");
 });
 
-// Создание изображения ёлки с её настоящими украшениями
+// Создание изображения ёлки с её украшениями
 function createTreeImage() {
     const rect = treeArea.getBoundingClientRect();
     const scale = 2;
