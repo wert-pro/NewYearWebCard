@@ -208,6 +208,11 @@ button {
     box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }
 
+.keypad button[data-key="OK"] {
+    background: #168b50;
+    color: white;
+}
+
 .password-message {
     position: absolute;
     z-index: 4;
