@@ -411,24 +411,30 @@ function pointInTriangle(px, py, ax, ay, bx, by, cx, cy) {
 
 // Проверка касания силуэта ёлки и ствола
 function isTouchingTree(x, y, radius, treeRect) {
-    const tolerance = radius + 12;
-    const layers = treeArea.querySelectorAll(".tree-layer");
+    const centerX = treeRect.width / 2;
+
+    const layers = [
+        { top: treeRect.height * 0.07, height: 125, halfWidth: 65 },
+        { top: treeRect.height * 0.21, height: 155, halfWidth: 92 },
+        { top: treeRect.height * 0.39, height: 170, halfWidth: 120 },
+        { top: treeRect.height * 0.57, height: 170, halfWidth: 145 }
+    ];
+
+    const tolerance = radius + 8;
 
     for (const layer of layers) {
-        const rect = layer.getBoundingClientRect();
+        const top = layer.top;
+        const bottom = top + layer.height;
 
-        const left = rect.left - treeRect.left;
-        const right = rect.right - treeRect.left;
-        const top = rect.top - treeRect.top;
-        const bottom = rect.bottom - treeRect.top;
-        const centerX = (left + right) / 2;
-
+        // Широкая сторона сверху, остриё снизу
         const ax = centerX;
-        const ay = top;
-        const bx = left;
-        const by = bottom;
-        const cx = right;
-        const cy = bottom;
+        const ay = bottom;
+
+        const bx = centerX - layer.halfWidth;
+        const by = top;
+
+        const cx = centerX + layer.halfWidth;
+        const cy = top;
 
         if (pointInTriangle(x, y, ax, ay, bx, by, cx, cy)) {
             return true;
@@ -447,24 +453,16 @@ function isTouchingTree(x, y, radius, treeRect) {
         }
     }
 
-    const trunk = treeArea.querySelector(".tree-trunk");
+    // Проверка ствола
+    const trunkLeft = centerX - 20;
+    const trunkRight = centerX + 20;
+    const trunkTop = treeRect.height - 56;
+    const trunkBottom = treeRect.height - 8;
 
-    if (trunk) {
-        const rect = trunk.getBoundingClientRect();
-        const left = rect.left - treeRect.left;
-        const right = rect.right - treeRect.left;
-        const top = rect.top - treeRect.top;
-        const bottom = rect.bottom - treeRect.top;
+    const nearestX = Math.max(trunkLeft, Math.min(x, trunkRight));
+    const nearestY = Math.max(trunkTop, Math.min(y, trunkBottom));
 
-        const nearestX = Math.max(left, Math.min(x, right));
-        const nearestY = Math.max(top, Math.min(y, bottom));
-
-        if (Math.hypot(x - nearestX, y - nearestY) <= tolerance) {
-            return true;
-        }
-    }
-
-    return false;
+    return Math.hypot(x - nearestX, y - nearestY) <= tolerance;
 }
 
 // Размещение украшения
@@ -656,3 +654,5 @@ function saveTreeImage() {
         }
     }, "image/png");
 }
+
+saveTreeButton.addEventListener("click", saveTreeImage);
