@@ -274,7 +274,6 @@ function startGame() {
 function isOnTree(clientX, clientY) {
     const layers = treeArea.querySelectorAll(".tree-layer");
 
-    // Проверяем каждый зелёный треугольный ярус ёлки
     for (const layer of layers) {
         const rect = layer.getBoundingClientRect();
 
@@ -288,7 +287,6 @@ function isOnTree(clientX, clientY) {
         const x = clientX - rect.left;
         const y = clientY - rect.top;
 
-        // Точка должна находиться внутри прямоугольной области яруса
         if (
             x < 0 ||
             x > rect.width ||
@@ -298,8 +296,6 @@ function isOnTree(clientX, clientY) {
             continue;
         }
 
-        // Проверяем форму треугольника:
-        // вершина сверху, основание снизу
         const progress = y / rect.height;
         const allowedHalfWidth = (rect.width / 2) * progress;
         const centerX = rect.width / 2;
@@ -345,7 +341,6 @@ function addDragEvents(decoration) {
 
         document.body.appendChild(decoration);
 
-        // Перемещение игрушки за пальцем или мышью
         function moveDecoration(moveEvent) {
             moveEvent.preventDefault();
 
@@ -439,7 +434,7 @@ function returnDecoration(
 }
 
 
-// Размещение игрушки в любой точке игрового экрана
+// Размещение игрушки
 function placeDecoration(
     decoration,
     clientX,
@@ -458,7 +453,6 @@ function placeDecoration(
     const halfWidth = decorationWidth / 2;
     const halfHeight = decorationHeight / 2;
 
-    // Не позволяем игрушке выйти за границы экрана
     x = Math.max(
         halfWidth,
         Math.min(x, gameRect.width - halfWidth)
@@ -469,7 +463,6 @@ function placeDecoration(
         Math.min(y, gameRect.height - halfHeight)
     );
 
-    // Проверяем попадание в ёлку по фактической точке отпускания
     const onTree = isOnTree(clientX, clientY);
 
     screens.game.appendChild(decoration);
