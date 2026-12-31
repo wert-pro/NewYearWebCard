@@ -117,6 +117,7 @@
     <section id="gameScreen" class="screen game-screen">
 
         <h1>Наряди ёлку!</h1>
+
         <p class="game-info" id="gameInfo">
             Перетаскивай украшения на ёлку
         </p>
@@ -140,8 +141,14 @@
         <div class="decoration-tray" id="decorationTray"></div>
 
         <div id="gameResult" class="game-result hidden">
-            Какая красивая ёлка!<br><br>
-            С Новым годом!
+            <div class="result-message">
+                Какая красивая ёлка!<br>
+                С Новым годом! ✨
+            </div>
+
+            <button id="saveTreeButton" class="blue-button save-tree-button">
+                Сохранить ёлку в галерею
+            </button>
         </div>
 
         <button id="doneButton" class="blue-button done-button">
