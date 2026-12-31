@@ -1,8 +1,4 @@
 
-// ===============================
-// НАСТРОЙКИ
-// ===============================
-
 const CORRECT_PASSWORD = "2027";
 
 const screens = {
@@ -14,140 +10,14 @@ const screens = {
     game: document.getElementById("gameScreen")
 };
 
-const music = document.getElementById("backgroundMusic");
+const passwordIndicator = document.getElementById("passwordIndicator");
+const passwordKeys = document.querySelectorAll(".key");
+const backgroundMusic = document.getElementById("backgroundMusic");
 
-let enteredPassword = "";
-let gameStarted = false;
-
-function showScreen(name) {
-    Object.values(screens).forEach(screen => {
-        screen.classList.remove("active");
-    });
-
-    screens[name].classList.add("active");
-
-    if (name === "game" && !gameStarted) {
-        startGame();
-        gameStarted = true;
-    }
-}
-
-// ===============================
-// ПАРОЛЬ
-// ===============================
-
-const keypad = document.getElementById("keypad");
-const passwordMessage = document.getElementById("passwordMessage");
-const indicators = document.querySelectorAll("#passwordIndicator span");
-
-function updatePasswordIndicator() {
-    indicators.forEach((indicator, index) => {
-        indicator.classList.toggle("filled", index < enteredPassword.length);
-    });
-}
-
-function clearPassword() {
-    enteredPassword = "";
-    updatePasswordIndicator();
-}
-
-function checkPassword() {
-    if (enteredPassword === CORRECT_PASSWORD) {
-        passwordMessage.textContent = "";
-
-        music.play().catch(() => {
-            console.log("Браузер заблокировал автоматическое воспроизведение музыки.");
-        });
-
-        showScreen("start");
-    } else {
-        passwordMessage.textContent = "Неверный пароль. Попробуй ещё раз!";
-        clearPassword();
-    }
-}
-
-keypad.addEventListener("click", event => {
-    const button = event.target.closest("button");
-    if (!button) return;
-
-    if (button.dataset.number !== undefined) {
-        if (enteredPassword.length < 4) {
-            enteredPassword += button.dataset.number;
-            updatePasswordIndicator();
-
-            if (enteredPassword.length === 4) {
-                setTimeout(checkPassword, 250);
-            }
-        }
-    }
-
-    if (button.dataset.action === "clear") {
-        clearPassword();
-        passwordMessage.textContent = "";
-    }
-
-    if (button.dataset.action === "delete") {
-        enteredPassword = enteredPassword.slice(0, -1);
-        updatePasswordIndicator();
-        passwordMessage.textContent = "";
-    }
-});
-
-// ===============================
-// ПЕРЕХОДЫ МЕЖДУ ЭКРАНАМИ
-// ===============================
-
-document.getElementById("continueButton").addEventListener("click", () => {
-    showScreen("wish1");
-});
-
-document.getElementById("wish1Button").addEventListener("click", () => {
-    showScreen("wish2");
-});
-
-document.getElementById("wish2Button").addEventListener("click", () => {
-    showScreen("final");
-});
-
-document.getElementById("gameButton").addEventListener("click", () => {
-    showScreen("game");
-});
-
-document.querySelectorAll("[data-back]").forEach(button => {
-    button.addEventListener("click", () => {
-        showScreen(button.dataset.back);
-    });
-});
-
-// ===============================
-// СНЕГ
-// ===============================
-
-function createSnow() {
-    const snow = document.getElementById("snow");
-
-    for (let i = 0; i < 45; i++) {
-        const flake = document.createElement("div");
-
-        flake.className = "snowflake";
-        flake.style.left = Math.random() * 100 + "%";
-
-        const size = Math.random() * 4 + 3;
-        flake.style.width = size + "px";
-        flake.style.height = size + "px";
-
-        flake.style.animationDuration = (Math.random() * 6 + 5) + "s";
-        flake.style.animationDelay = (Math.random() * 8) + "s";
-
-        snow.appendChild(flake);
-    }
-}
-
-createSnow();
-
-// ===============================
-// ИГРА С ЁЛКОЙ
-// ===============================
+const continueButton = document.getElementById("continueButton");
+const wish1Button = document.getElementById("wish1Button");
+const wish2Button = document.getElementById("wish2Button");
+const gameButton = document.getElementById("gameButton");
 
 const treeArea = document.getElementById("treeArea");
 const decorationTray = document.getElementById("decorationTray");
@@ -156,231 +26,336 @@ const doneButton = document.getElementById("doneButton");
 const gameResult = document.getElementById("gameResult");
 const saveTreeButton = document.getElementById("saveTreeButton");
 
-const decorationEmojis = [
-    "🔴", "🟡", "🔵", "🟣", "⭐",
-    "🎀", "🟢", "🧡", "💎", "❄️"
-];
+let enteredPassword = "";
+let gameStarted = false;
 
-let placedCount = 0;
-let activeDecoration = null;
-let pointerOffsetX = 0;
-let pointerOffsetY = 0;
+const decorations = ["🔴", "🟡", "🔵", "🟣", "⭐", "🎀", "🟢", "❄️", "🧡", "💗"];
+const totalDecorations = decorations.length;
 
+// Переключение экранов
+function showScreen(screenName) {
+    Object.values(screens).forEach(screen => {
+        if (screen) screen.classList.remove("active");
+    });
+
+    if (screens[screenName]) {
+        screens[screenName].classList.add("active");
+    }
+
+    if (screenName === "game" && !gameStarted) {
+        startGame();
+        gameStarted = true;
+    }
+}
+
+// Пароль
+function updatePasswordIndicator() {
+    const dots = passwordIndicator.querySelectorAll("span");
+
+    dots.forEach((dot, index) => {
+        dot.classList.toggle("filled", index < enteredPassword.length);
+    });
+}
+
+function checkPassword() {
+    if (enteredPassword === CORRECT_PASSWORD) {
+        showScreen("start");
+
+        if (backgroundMusic) {
+            backgroundMusic.volume = 0.35;
+            backgroundMusic.play().catch(() => {});
+        }
+    } else {
+        enteredPassword = "";
+        updatePasswordIndicator();
+
+        passwordIndicator.classList.add("wrong");
+
+        setTimeout(() => {
+            passwordIndicator.classList.remove("wrong");
+        }, 500);
+    }
+}
+
+passwordKeys.forEach(key => {
+    key.addEventListener("click", () => {
+        const value = key.dataset.value;
+
+        if (value === "clear") {
+            enteredPassword = "";
+            updatePasswordIndicator();
+            return;
+        }
+
+        if (value === "delete") {
+            enteredPassword = enteredPassword.slice(0, -1);
+            updatePasswordIndicator();
+            return;
+        }
+
+        if (enteredPassword.length < 4) {
+            enteredPassword += value;
+            updatePasswordIndicator();
+        }
+
+        if (enteredPassword.length === 4) {
+            setTimeout(checkPassword, 200);
+        }
+    });
+});
+
+// Навигация
+if (continueButton) {
+    continueButton.addEventListener("click", () => showScreen("wish1"));
+}
+
+if (wish1Button) {
+    wish1Button.addEventListener("click", () => showScreen("wish2"));
+}
+
+if (wish2Button) {
+    wish2Button.addEventListener("click", () => showScreen("final"));
+}
+
+if (gameButton) {
+    gameButton.addEventListener("click", () => showScreen("game"));
+}
+
+// Кнопки возврата
+document.querySelectorAll("[data-back]").forEach(button => {
+    button.addEventListener("click", () => {
+        const target = button.dataset.back;
+        if (target && screens[target]) {
+            showScreen(target);
+        }
+    });
+});
+
+// Снег
+function createSnow() {
+    document.querySelectorAll(".snowflake").forEach(snowflake => snowflake.remove());
+
+    Object.values(screens).forEach(screen => {
+        if (!screen) return;
+
+        for (let i = 0; i < 45; i++) {
+            const snowflake = document.createElement("div");
+            snowflake.className = "snowflake";
+            snowflake.textContent = "❄";
+
+            snowflake.style.left = Math.random() * 100 + "%";
+            snowflake.style.animationDuration = (5 + Math.random() * 8) + "s";
+            snowflake.style.animationDelay = (Math.random() * 8) + "s";
+            snowflake.style.fontSize = (8 + Math.random() * 13) + "px";
+
+            screen.appendChild(snowflake);
+        }
+    });
+}
+
+createSnow();
+
+// Игра с ёлкой
 function startGame() {
+    if (!decorationTray || !treeArea) return;
+
     decorationTray.innerHTML = "";
-    treeArea.querySelectorAll(".decoration").forEach(item => item.remove());
+    gameResult.style.display = "none";
+    doneButton.disabled = true;
 
-    placedCount = 0;
-    activeDecoration = null;
-
-    gameResult.classList.add("hidden");
-    doneButton.classList.remove("ready");
-
-    decorationEmojis.forEach((emoji, index) => {
+    decorations.forEach((emoji, index) => {
         const decoration = document.createElement("div");
 
         decoration.className = "decoration";
         decoration.textContent = emoji;
+        decoration.draggable = false;
         decoration.dataset.index = index;
 
         decorationTray.appendChild(decoration);
+
+        addDragEvents(decoration);
     });
 
     updateProgress();
 }
 
-function updateProgress() {
-    progressLabel.textContent = `Украшено: ${placedCount} из 10`;
+function addDragEvents(decoration) {
+    let dragging = false;
+    let pointerOffsetX = 0;
+    let pointerOffsetY = 0;
 
-    if (placedCount === 10) {
+    decoration.addEventListener("pointerdown", event => {
+        if (decoration.classList.contains("placed")) return;
+
+        dragging = true;
+        decoration.classList.add("dragging");
+
+        const rect = decoration.getBoundingClientRect();
+
+        pointerOffsetX = event.clientX - rect.left;
+        pointerOffsetY = event.clientY - rect.top;
+
+        decoration.setPointerCapture(event.pointerId);
+
+        decoration.style.position = "fixed";
+        decoration.style.left = rect.left + "px";
+        decoration.style.top = rect.top + "px";
+        decoration.style.zIndex = "1000";
+    });
+
+    decoration.addEventListener("pointermove", event => {
+        if (!dragging) return;
+
+        decoration.style.left = event.clientX - pointerOffsetX + "px";
+        decoration.style.top = event.clientY - pointerOffsetY + "px";
+    });
+
+    decoration.addEventListener("pointerup", event => {
+        if (!dragging) return;
+
+        dragging = false;
+        decoration.classList.remove("dragging");
+
+        const treeRect = treeArea.getBoundingClientRect();
+
+        const insideTree =
+            event.clientX >= treeRect.left &&
+            event.clientX <= treeRect.right &&
+            event.clientY >= treeRect.top &&
+            event.clientY <= treeRect.bottom;
+
+        if (insideTree) {
+            const x = event.clientX - treeRect.left;
+            const y = event.clientY - treeRect.top;
+
+            decoration.classList.add("placed");
+            decoration.style.position = "absolute";
+            decoration.style.left = x + "px";
+            decoration.style.top = y + "px";
+            decoration.style.transform = "translate(-50%, -50%)";
+            decoration.style.zIndex = "5";
+
+            treeArea.appendChild(decoration);
+
+            updateProgress();
+        } else {
+            decoration.style.position = "";
+            decoration.style.left = "";
+            decoration.style.top = "";
+            decoration.style.zIndex = "";
+        }
+    });
+
+    decoration.addEventListener("pointercancel", () => {
+        if (!dragging) return;
+
+        dragging = false;
+        decoration.classList.remove("dragging");
+        decoration.style.position = "";
+        decoration.style.left = "";
+        decoration.style.top = "";
+        decoration.style.zIndex = "";
+    });
+}
+
+function updateProgress() {
+    const placed = treeArea.querySelectorAll(".decoration.placed").length;
+
+    progressLabel.textContent = `Украшено: ${placed} / ${totalDecorations}`;
+
+    doneButton.disabled = placed !== totalDecorations;
+
+    if (placed === totalDecorations) {
         doneButton.classList.add("ready");
     } else {
         doneButton.classList.remove("ready");
     }
 }
 
-// ===============================
-// ПЕРЕТАСКИВАНИЕ ИГРУШЕК
-// ===============================
+// Завершение игры
+if (doneButton) {
+    doneButton.addEventListener("click", () => {
+        const placed = treeArea.querySelectorAll(".decoration.placed").length;
 
-function moveDecoration(event) {
-    if (!activeDecoration) return;
+        if (placed !== totalDecorations) return;
 
-    activeDecoration.style.left =
-        (event.clientX - pointerOffsetX) + "px";
-
-    activeDecoration.style.top =
-        (event.clientY - pointerOffsetY) + "px";
+        gameResult.style.display = "block";
+        doneButton.style.display = "none";
+        saveTreeButton.style.display = "inline-block";
+    });
 }
 
-function beginDrag(event) {
-    const decoration = event.target.closest(".decoration");
+// Сохранение ёлки
+if (saveTreeButton) {
+    saveTreeButton.addEventListener("click", () => {
+        const canvas = document.createElement("canvas");
+        const ctx = canvas.getContext("2d");
 
-    if (!decoration || activeDecoration) return;
+        canvas.width = 700;
+        canvas.height = 850;
 
-    event.preventDefault();
+        // Фон
+        ctx.fillStyle = "#06243a";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    activeDecoration = decoration;
+        // Ярусы ёлки
+        const layers = [
+            { top: 90, width: 220, height: 230 },
+            { top: 220, width: 340, height: 260 },
+            { top: 380, width: 460, height: 270 },
+            { top: 540, width: 580, height: 230 }
+        ];
 
-    const rect = decoration.getBoundingClientRect();
+        layers.forEach(layer => {
+            ctx.fillStyle = "#08713b";
+            ctx.beginPath();
+            ctx.moveTo(350, layer.top);
+            ctx.lineTo(350 - layer.width / 2, layer.top + layer.height);
+            ctx.lineTo(350 + layer.width / 2, layer.top + layer.height);
+            ctx.closePath();
+            ctx.fill();
+        });
 
-    pointerOffsetX = event.clientX - rect.left;
-    pointerOffsetY = event.clientY - rect.top;
+        // Ствол поверх нижних веток
+        ctx.fillStyle = "#704323";
+        ctx.fillRect(320, 650, 60, 115);
 
-    decoration.classList.add("dragging");
-
-    decoration.style.position = "fixed";
-    decoration.style.left = rect.left + "px";
-    decoration.style.top = rect.top + "px";
-
-    document.body.appendChild(decoration);
-
-    decoration.setPointerCapture?.(event.pointerId);
-}
-
-function finishDrag(event) {
-    if (!activeDecoration) return;
-
-    const decoration = activeDecoration;
-    const treeRect = treeArea.getBoundingClientRect();
-
-    const insideTree =
-        event.clientX >= treeRect.left &&
-        event.clientX <= treeRect.right &&
-        event.clientY >= treeRect.top &&
-        event.clientY <= treeRect.bottom;
-
-    decoration.classList.remove("dragging");
-
-    if (insideTree) {
-        const x = event.clientX - treeRect.left;
-        const y = event.clientY - treeRect.top;
-
-        decoration.classList.add("placed");
-        decoration.style.position = "absolute";
-        decoration.style.left = x + "px";
-        decoration.style.top = y + "px";
-
-        treeArea.appendChild(decoration);
-
-        placedCount = treeArea.querySelectorAll(".decoration.placed").length;
-        updateProgress();
-    } else if (decoration.classList.contains("placed")) {
-        const trayRect = decorationTray.getBoundingClientRect();
-
-        if (
-            event.clientX >= trayRect.left &&
-            event.clientX <= trayRect.right &&
-            event.clientY >= trayRect.top &&
-            event.clientY <= trayRect.bottom
-        ) {
-            decoration.classList.remove("placed");
-            decoration.removeAttribute("style");
-            decorationTray.appendChild(decoration);
-
-            placedCount = treeArea.querySelectorAll(".decoration.placed").length;
-            updateProgress();
-        } else {
-            const x = Math.max(0, Math.min(treeRect.width, event.clientX - treeRect.left));
-            const y = Math.max(0, Math.min(treeRect.height, event.clientY - treeRect.top));
-
-            decoration.style.position = "absolute";
-            decoration.style.left = x + "px";
-            decoration.style.top = y + "px";
-            treeArea.appendChild(decoration);
-        }
-    } else {
-        decoration.classList.remove("placed");
-        decoration.removeAttribute("style");
-        decorationTray.appendChild(decoration);
-    }
-
-    activeDecoration = null;
-}
-
-document.addEventListener("pointerdown", beginDrag);
-document.addEventListener("pointermove", moveDecoration);
-document.addEventListener("pointerup", finishDrag);
-document.addEventListener("pointercancel", finishDrag);
-
-// ===============================
-// ЗАВЕРШЕНИЕ ИГРЫ
-// ===============================
-
-doneButton.addEventListener("click", () => {
-    if (placedCount !== 10) return;
-
-    gameResult.classList.remove("hidden");
-});
-
-// ===============================
-// СОХРАНЕНИЕ ЁЛКИ
-// ===============================
-
-saveTreeButton.addEventListener("click", () => {
-    const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d");
-
-    canvas.width = 700;
-    canvas.height = 850;
-
-    ctx.fillStyle = "#06243a";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // Снег под ёлкой
-    ctx.fillStyle = "#d7edfa";
-    ctx.beginPath();
-    ctx.ellipse(350, 770, 290, 25, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Ствол
-    ctx.fillStyle = "#704323";
-    ctx.fillRect(320, 680, 60, 90);
-
-    // Ярусы ёлки
-    const layers = [
-        { top: 90, width: 220, height: 230 },
-        { top: 220, width: 340, height: 260 },
-        { top: 380, width: 460, height: 270 },
-        { top: 540, width: 580, height: 230 }
-    ];
-
-    ctx.fillStyle = "#08713b";
-
-    layers.forEach(layer => {
+        // Снежное основание перед стволом
+        ctx.fillStyle = "#d7edfa";
         ctx.beginPath();
-        ctx.moveTo(350, layer.top);
-        ctx.lineTo(350 - layer.width / 2, layer.top + layer.height);
-        ctx.lineTo(350 + layer.width / 2, layer.top + layer.height);
-        ctx.closePath();
+        ctx.ellipse(350, 770, 290, 25, 0, 0, Math.PI * 2);
         ctx.fill();
+
+        // Звезда
+        ctx.font = "65px Arial";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "alphabetic";
+        ctx.fillStyle = "#ffcf39";
+        ctx.fillText("★", 350, 100);
+
+        // Украшения
+        const placedDecorations = treeArea.querySelectorAll(".decoration.placed");
+        const rect = treeArea.getBoundingClientRect();
+
+        placedDecorations.forEach(decoration => {
+            const x = parseFloat(decoration.style.left) / rect.width * 700;
+            const y = parseFloat(decoration.style.top) / rect.height * 680;
+
+            ctx.font = "34px Arial";
+            ctx.textAlign = "center";
+            ctx.fillText(decoration.textContent, x, y + 100);
+        });
+
+        // Надпись
+        ctx.fillStyle = "white";
+        ctx.font = "bold 30px Arial";
+        ctx.textAlign = "center";
+        ctx.fillText("С Новым 2027 годом!", 350, 825);
+
+        // Скачивание
+        const link = document.createElement("a");
+        link.download = "my-christmas-tree.png";
+        link.href = canvas.toDataURL("image/png");
+        link.click();
     });
-
-    // Звезда
-    ctx.font = "65px Arial";
-    ctx.textAlign = "center";
-    ctx.fillStyle = "#ffcf39";
-    ctx.fillText("★", 350, 100);
-
-    // Украшения
-    const decorations = treeArea.querySelectorAll(".decoration.placed");
-    const rect = treeArea.getBoundingClientRect();
-
-    decorations.forEach(decoration => {
-        const x = parseFloat(decoration.style.left) / rect.width * 700;
-        const y = parseFloat(decoration.style.top) / rect.height * 680;
-
-        ctx.font = "34px Arial";
-        ctx.fillText(decoration.textContent, x, y + 100);
-    });
-
-    // Надпись
-    ctx.fillStyle = "white";
-    ctx.font = "bold 30px Arial";
-    ctx.fillText("С Новым 2027 годом!", 350, 825);
-
-    const link = document.createElement("a");
-    link.download = "my-christmas-tree.png";
-    link.href = canvas.toDataURL("image/png");
-    link.click();
-});
+}
