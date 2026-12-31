@@ -5,7 +5,6 @@ const TOTAL_DECORATIONS = 10;
 const screens = {
     password: document.getElementById("passwordScreen"),
     start: document.getElementById("startScreen"),
-    video: document.getElementById("videoScreen"),
     wish1: document.getElementById("wish1Screen"),
     wish2: document.getElementById("wish2Screen"),
     final: document.getElementById("finalScreen"),
@@ -13,21 +12,16 @@ const screens = {
 };
 
 const backButton = document.getElementById("backButton");
+const backgroundMusic = document.getElementById("backgroundMusic");
 
 const screenOrder = [
     "start",
-    "video",
     "wish1",
     "wish2",
     "final",
     "game"
 ];
 
-const video = document.getElementById("newYearVideo");
-const skipButton = document.getElementById("skipButton");
-const backgroundMusic = document.getElementById("backgroundMusic");
-
-let videoTimer = null;
 let enteredPassword = "";
 
 // ======================================
@@ -40,15 +34,8 @@ function startMusic() {
     const playPromise = backgroundMusic.play();
 
     if (playPromise !== undefined) {
-        playPromise.catch(() => {
-            // iPhone может запретить автоматический запуск.
-            // Повторная попытка будет при нажатии пользователя.
-        });
+        playPromise.catch(() => {});
     }
-}
-
-function stopMusic() {
-    backgroundMusic.pause();
 }
 
 // ======================================
@@ -61,15 +48,6 @@ function showScreen(name) {
     });
 
     screens[name].classList.add("active");
-
-    if (name !== "video") {
-        video.pause();
-
-        if (videoTimer) {
-            clearTimeout(videoTimer);
-            videoTimer = null;
-        }
-    }
 
     if (name === "password" || name === "start") {
         backButton.classList.add("hidden");
@@ -137,19 +115,28 @@ function updatePasswordIndicator() {
 }
 
 function checkPassword() {
+    if (enteredPassword.length !== 4) {
+        passwordMessage.textContent = "Введите 4 цифры";
+        return;
+    }
+
     if (enteredPassword === PASSWORD) {
         passwordMessage.textContent = "";
         enteredPassword = "";
         updatePasswordIndicator();
 
         showScreen("start");
-
-        // Запуск музыки после ввода пароля
         startMusic();
     } else {
         passwordMessage.textContent = "Неверный пароль";
         enteredPassword = "";
         updatePasswordIndicator();
+
+        passwordIndicator.classList.add("wrong");
+
+        setTimeout(() => {
+            passwordIndicator.classList.remove("wrong");
+        }, 500);
     }
 }
 
@@ -157,78 +144,33 @@ document.querySelectorAll(".keypad button").forEach(button => {
     button.addEventListener("click", () => {
         const key = button.dataset.key;
 
-        if (key === "DEL") {
-            enteredPassword = enteredPassword.slice(0, -1);
+        if (key === "CLEAR") {
+            enteredPassword = "";
             passwordMessage.textContent = "";
-        } else if (key === "OK") {
-            checkPassword();
+            updatePasswordIndicator();
             return;
-        } else if (enteredPassword.length < 4) {
-            enteredPassword += key;
-            passwordMessage.textContent = "";
         }
 
-        updatePasswordIndicator();
+        if (key === "OK") {
+            checkPassword();
+            return;
+        }
+
+        if (enteredPassword.length < 4) {
+            enteredPassword += key;
+            passwordMessage.textContent = "";
+            updatePasswordIndicator();
+        }
     });
 });
 
 // ======================================
-// ВИДЕО
+// ПЕРЕХОДЫ МЕЖДУ ЭКРАНАМИ
 // ======================================
 
-function openVideo() {
-    showScreen("video");
-
-    // Останавливаем музыку на время видео
-    stopMusic();
-
-    // Скрываем кнопку до полного окончания видео
-    skipButton.classList.add("hidden");
-    skipButton.textContent = "Далее";
-
-    video.currentTime = 0;
-
-    const playPromise = video.play();
-
-    if (playPromise !== undefined) {
-        playPromise.catch(() => {
-            // Если браузер не смог запустить видео,
-            // кнопка не появится до события окончания видео.
-        });
-    }
-}
-
-function finishVideo() {
-    // Переход возможен только с экрана видео
-    if (!screens.video.classList.contains("active")) {
-        return;
-    }
-
-    if (!video.ended) {
-        return;
-    }
-
-    video.pause();
-
+document.getElementById("continueButton").addEventListener("click", () => {
     showScreen("wish1");
-
-    // Снова включаем музыку
-    startMusic();
-}
-
-document.getElementById("continueButton").addEventListener("click", openVideo);
-
-// Кнопка «Далее» переводит на экран пожелания
-skipButton.addEventListener("click", finishVideo);
-
-// Кнопка появляется только после полного окончания видео
-video.addEventListener("ended", () => {
-    skipButton.classList.remove("hidden");
 });
-
-// ======================================
-// ПОЖЕЛАНИЯ И ПЕРЕХОДЫ
-// ======================================
 
 document.getElementById("wish1Button").addEventListener("click", () => {
     startMusic();
@@ -262,11 +204,7 @@ backButton.addEventListener("click", () => {
 
     const previousScreen = screenOrder[currentIndex - 1];
 
-    if (previousScreen === "video") {
-        openVideo();
-    } else {
-        showScreen(previousScreen);
-    }
+    showScreen(previousScreen);
 });
 
 // ======================================
@@ -338,10 +276,7 @@ function isOnTree(clientX, clientY) {
     for (const layer of layers) {
         const rect = layer.getBoundingClientRect();
 
-        if (
-            rect.width === 0 ||
-            rect.height === 0
-        ) {
+        if (rect.width === 0 || rect.height === 0) {
             continue;
         }
 
@@ -361,9 +296,7 @@ function isOnTree(clientX, clientY) {
         const allowedHalfWidth = (rect.width / 2) * progress;
         const centerX = rect.width / 2;
 
-        if (
-            Math.abs(x - centerX) <= allowedHalfWidth
-        ) {
+        if (Math.abs(x - centerX) <= allowedHalfWidth) {
             return true;
         }
     }
@@ -593,21 +526,17 @@ function createTreeImage() {
 
     const ctx = canvas.getContext("2d");
 
-    // Фон
     ctx.fillStyle = "#06243a";
     ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-    // Снег
     ctx.fillStyle = "#d7edfa";
     ctx.beginPath();
     ctx.ellipse(350, 820, 300, 35, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Ствол
     ctx.fillStyle = "#704323";
     ctx.fillRect(320, 700, 60, 120);
 
-    // Слои ёлки
     ctx.fillStyle = "#08713b";
 
     ctx.beginPath();
@@ -638,13 +567,11 @@ function createTreeImage() {
     ctx.closePath();
     ctx.fill();
 
-    // Звезда
     ctx.fillStyle = "#ffcf39";
     ctx.font = "70px Arial";
     ctx.textAlign = "center";
     ctx.fillText("★", 350, 105);
 
-    // Игрушки
     const gameRect = screens.game.getBoundingClientRect();
 
     screens.game.querySelectorAll(".decoration.placed").forEach(decoration => {
