@@ -88,7 +88,7 @@ button {
     }
 }
 
-/* Белые панели — исправлено центрирование */
+/* Белые панели */
 .white-panel {
     position: absolute;
     z-index: 4;
@@ -244,6 +244,8 @@ button {
     display: none !important;
 }
 
+/* ИГРОВОЙ ЭКРАН */
+
 .game-screen {
     background: #06243a;
     color: white;
@@ -278,6 +280,8 @@ button {
     font-weight: bold;
 }
 
+/* ЁЛКА */
+
 .tree-area {
     position: absolute;
     top: 20%;
@@ -299,47 +303,37 @@ button {
     position: absolute;
     left: 50%;
     transform: translateX(-50%);
-    width: 0;
-    height: 0;
-    border-left: solid transparent;
-    border-right: solid transparent;
-    border-bottom: solid #08713b;
+    height: 38%;
+    background: #08713b;
+    clip-path: polygon(50% 0, 0 100%, 100% 100%);
     filter: drop-shadow(0 2px 2px rgba(0,0,0,0.12));
 }
 
 .layer1 {
     top: 7%;
-    border-left-width: 65px;
-    border-right-width: 65px;
-    border-bottom-width: 125px;
-    border-bottom-color: #08713b;
+    width: 38%;
+    height: 30%;
     z-index: 1;
 }
 
 .layer2 {
-    top: 21%;
-    border-left-width: 92px;
-    border-right-width: 92px;
-    border-bottom-width: 155px;
-    border-bottom-color: #08713b;
+    top: 20%;
+    width: 58%;
+    height: 34%;
     z-index: 2;
 }
 
 .layer3 {
-    top: 39%;
-    border-left-width: 120px;
-    border-right-width: 120px;
-    border-bottom-width: 170px;
-    border-bottom-color: #08713b;
+    top: 37%;
+    width: 78%;
+    height: 37%;
     z-index: 3;
 }
 
 .layer4 {
-    top: 57%;
-    border-left-width: 145px;
-    border-right-width: 145px;
-    border-bottom-width: 170px;
-    border-bottom-color: #08713b;
+    top: 54%;
+    width: 98%;
+    height: 42%;
     z-index: 4;
 }
 
@@ -350,20 +344,20 @@ button {
     left: 50%;
     transform: translateX(-50%);
     color: #ffcf39;
-    font-size: 38px;
+    font-size: 32px;
     text-shadow: 0 0 12px #ffd75e;
 }
 
 .tree-trunk {
     position: absolute;
     z-index: 1;
-    bottom: 8px;
+    bottom: 5px;
     left: 50%;
     transform: translateX(-50%);
-    width: 40px;
-    height: 48px;
+    width: 30px;
+    height: 38px;
     background: #704323;
-    border-radius: 5px;
+    border-radius: 3px;
 }
 
 .tree-snow {
@@ -372,10 +366,12 @@ button {
     bottom: 0;
     left: 7%;
     width: 86%;
-    height: 18px;
+    height: 16px;
     background: #d7edfa;
     border-radius: 50%;
 }
+
+/* ПАНЕЛЬ С ИГРУШКАМИ */
 
 .decoration-tray {
     position: absolute;
@@ -392,6 +388,8 @@ button {
     justify-items: center;
     z-index: 5;
 }
+
+/* Игрушки в панели */
 
 .decoration {
     width: 34px;
@@ -422,19 +420,32 @@ button {
     pointer-events: none;
 }
 
+/* Игрушка во время перетаскивания */
+
 .decoration.dragging {
     position: fixed;
     z-index: 1000;
     pointer-events: none;
-    transform: scale(1.15);
+    width: 25px;
+    height: 25px;
+    font-size: 21px;
+    transform: none;
 }
+
+/* Уменьшенные игрушки на ёлке */
 
 .decoration.placed {
     position: absolute;
-    z-index: 7;
-    cursor: grab;
+    z-index: 20;
+    width: 25px;
+    height: 25px;
+    font-size: 21px;
     transform: translate(-50%, -50%);
+    touch-action: none;
+    cursor: grab;
 }
+
+/* РЕЗУЛЬТАТ И КНОПКИ */
 
 .game-result {
     position: absolute;
@@ -471,7 +482,8 @@ button {
     display: block;
 }
 
-/* Кнопка «Назад» внутри открытки */
+/* Кнопка «Назад» */
+
 .back-button {
     position: absolute;
     top: 15px;
@@ -481,6 +493,8 @@ button {
     font-size: 16px;
     border-radius: 18px;
 }
+
+/* Небольшие экраны по высоте */
 
 @media (max-height: 650px) {
     .keypad {
@@ -499,7 +513,8 @@ button {
     }
 }
 
-/* Игрушки и результат */
+/* Игровой экран */
+
 #gameScreen {
     position: relative;
     overflow: hidden;
@@ -508,6 +523,9 @@ button {
 #gameScreen .decoration.placed {
     position: absolute;
     z-index: 20;
+    width: 25px;
+    height: 25px;
+    font-size: 21px;
     transform: translate(-50%, -50%);
     touch-action: none;
     cursor: grab;
@@ -518,7 +536,8 @@ button {
     z-index: 100;
 }
 
-/* Адаптация игрового экрана для телефонов */
+/* АДАПТАЦИЯ ДЛЯ ТЕЛЕФОНОВ */
+
 @media (max-width: 500px) {
     #gameScreen h1 {
         top: 8%;
@@ -537,22 +556,21 @@ button {
     #gameScreen #treeArea,
     #gameScreen .tree-area {
         top: 27%;
-        left: 5%;
-        width: 90%;
-        height: 55%;
-        transform: scale(0.72);
-        transform-origin: top center;
+        left: 7%;
+        width: 86%;
+        height: 42%;
+        transform: none;
     }
 }
 
 @media (max-width: 380px) {
-    #gameScreen #treeArea,
-    #gameScreen .tree-area {
-        transform: scale(0.65);
-        transform-origin: top center;
-    }
-
     #gameScreen h1 {
         font-size: 23px;
+    }
+
+    #gameScreen #treeArea,
+    #gameScreen .tree-area {
+        left: 5%;
+        width: 90%;
     }
 }
