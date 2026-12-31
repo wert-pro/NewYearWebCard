@@ -368,77 +368,44 @@ function isTouchingTree(x, y, radius, treeRect) {
     const centerX = treeRect.width / 2;
 
     const layers = [
-        {
-            top: treeRect.height * 0.07,
-            height: 125,
-            halfWidth: 65
-        },
-        {
-            top: treeRect.height * 0.21,
-            height: 155,
-            halfWidth: 92
-        },
-        {
-            top: treeRect.height * 0.39,
-            height: 170,
-            halfWidth: 120
-        },
-        {
-            top: treeRect.height * 0.57,
-            height: 170,
-            halfWidth: 145
-        }
+        { top: treeRect.height * 0.07, height: 125, halfWidth: 65 },
+        { top: treeRect.height * 0.21, height: 155, halfWidth: 92 },
+        { top: treeRect.height * 0.39, height: 170, halfWidth: 120 },
+        { top: treeRect.height * 0.57, height: 170, halfWidth: 145 }
     ];
 
-    const allowedRadius = radius + 10;
+    const tolerance = radius + 12;
 
-    // Проверяем все ярусы ёлки
+    // Проверяем ярусы ёлки
     for (const layer of layers) {
-        const top = layer.top;
-        const bottom = top + layer.height;
+        const progress = (y - layer.top) / layer.height;
 
-        if (
-            y + allowedRadius < top ||
-            y - allowedRadius > bottom
-        ) {
+        if (progress < -0.15 || progress > 1.15) {
             continue;
         }
 
-        const checkY = Math.max(
-            top,
-            Math.min(bottom, y)
-        );
+        const clampedProgress = Math.max(0, Math.min(1, progress));
 
-        const progress = (checkY - top) / layer.height;
+        const halfWidth =
+            layer.halfWidth * (1 - clampedProgress);
 
-        const currentHalfWidth =
-            layer.halfWidth * (1 - progress);
-
-        const nearestX = Math.max(
-            centerX - currentHalfWidth,
-            Math.min(centerX + currentHalfWidth, x)
-        );
-
-        const distance = Math.hypot(
-            x - nearestX,
-            y - checkY
-        );
-
-        if (distance <= allowedRadius) {
+        if (
+            x >= centerX - halfWidth - tolerance &&
+            x <= centerX + halfWidth + tolerance &&
+            y >= layer.top - tolerance &&
+            y <= layer.top + layer.height + tolerance
+        ) {
             return true;
         }
     }
 
-    // Дополнительная область возле ствола
+    // Проверяем область ствола и нижней границы
     const trunkTop = treeRect.height * 0.57 + 170;
-    const trunkBottom = treeRect.height;
-
-    const trunkHalfWidth = 30;
 
     if (
-        y + allowedRadius >= trunkTop &&
-        y - allowedRadius <= trunkBottom &&
-        Math.abs(x - centerX) <= trunkHalfWidth + allowedRadius
+        y >= trunkTop - tolerance &&
+        y <= treeRect.height + tolerance &&
+        Math.abs(x - centerX) <= 30 + tolerance
     ) {
         return true;
     }
