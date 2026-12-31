@@ -28,6 +28,7 @@ const saveTreeButton = document.getElementById("saveTreeButton");
 
 let enteredPassword = "";
 let gameStarted = false;
+let passwordCheckTimer = null;
 
 const decorations = ["🔴", "🟡", "🔵", "🟣", "⭐", "🎀", "🟢", "❄️", "🧡", "💗"];
 const totalDecorations = decorations.length;
@@ -50,6 +51,8 @@ function showScreen(screenName) {
 
 // Пароль
 function updatePasswordIndicator() {
+    if (!passwordIndicator) return;
+
     const dots = passwordIndicator.querySelectorAll("span");
 
     dots.forEach((dot, index) => {
@@ -57,7 +60,14 @@ function updatePasswordIndicator() {
     });
 }
 
+function resetPassword() {
+    enteredPassword = "";
+    updatePasswordIndicator();
+}
+
 function checkPassword() {
+    passwordCheckTimer = null;
+
     if (enteredPassword === CORRECT_PASSWORD) {
         showScreen("start");
 
@@ -66,14 +76,15 @@ function checkPassword() {
             backgroundMusic.play().catch(() => {});
         }
     } else {
-        enteredPassword = "";
-        updatePasswordIndicator();
+        resetPassword();
 
-        passwordIndicator.classList.add("wrong");
+        if (passwordIndicator) {
+            passwordIndicator.classList.add("wrong");
 
-        setTimeout(() => {
-            passwordIndicator.classList.remove("wrong");
-        }, 500);
+            setTimeout(() => {
+                passwordIndicator.classList.remove("wrong");
+            }, 500);
+        }
     }
 }
 
@@ -81,9 +92,13 @@ passwordKeys.forEach(key => {
     key.addEventListener("click", () => {
         const value = key.dataset.value;
 
+        if (passwordCheckTimer !== null) {
+            clearTimeout(passwordCheckTimer);
+            passwordCheckTimer = null;
+        }
+
         if (value === "clear") {
-            enteredPassword = "";
-            updatePasswordIndicator();
+            resetPassword();
             return;
         }
 
@@ -93,13 +108,14 @@ passwordKeys.forEach(key => {
             return;
         }
 
-        if (enteredPassword.length < 4) {
-            enteredPassword += value;
-            updatePasswordIndicator();
-        }
+        if (!/^\d$/.test(value)) return;
+        if (enteredPassword.length >= 4) return;
+
+        enteredPassword += value;
+        updatePasswordIndicator();
 
         if (enteredPassword.length === 4) {
-            setTimeout(checkPassword, 200);
+            passwordCheckTimer = setTimeout(checkPassword, 200);
         }
     });
 });
@@ -160,8 +176,12 @@ function startGame() {
     if (!decorationTray || !treeArea) return;
 
     decorationTray.innerHTML = "";
-    gameResult.style.display = "none";
-    doneButton.disabled = true;
+
+    if (gameResult) gameResult.style.display = "none";
+    if (doneButton) doneButton.disabled = true;
+    if (doneButton) doneButton.style.display = "";
+
+    if (saveTreeButton) saveTreeButton.style.display = "none";
 
     decorations.forEach((emoji, index) => {
         const decoration = document.createElement("div");
@@ -259,6 +279,8 @@ function addDragEvents(decoration) {
 }
 
 function updateProgress() {
+    if (!treeArea || !progressLabel || !doneButton) return;
+
     const placed = treeArea.querySelectorAll(".decoration.placed").length;
 
     progressLabel.textContent = `Украшено: ${placed} / ${totalDecorations}`;
@@ -275,13 +297,19 @@ function updateProgress() {
 // Завершение игры
 if (doneButton) {
     doneButton.addEventListener("click", () => {
+        if (!treeArea) return;
+
         const placed = treeArea.querySelectorAll(".decoration.placed").length;
 
         if (placed !== totalDecorations) return;
 
-        gameResult.style.display = "block";
+        if (gameResult) gameResult.style.display = "block";
+
         doneButton.style.display = "none";
-        saveTreeButton.style.display = "inline-block";
+
+        if (saveTreeButton) {
+            saveTreeButton.style.display = "inline-block";
+        }
     });
 }
 
@@ -294,11 +322,9 @@ if (saveTreeButton) {
         canvas.width = 700;
         canvas.height = 850;
 
-        // Фон
         ctx.fillStyle = "#06243a";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // Ярусы ёлки
         const layers = [
             { top: 90, width: 220, height: 230 },
             { top: 220, width: 340, height: 260 },
@@ -316,11 +342,11 @@ if (saveTreeButton) {
             ctx.fill();
         });
 
-        // Ствол поверх нижних веток
+        // Ствол
         ctx.fillStyle = "#704323";
         ctx.fillRect(320, 650, 60, 115);
 
-        // Снежное основание перед стволом
+        // Снежное основание
         ctx.fillStyle = "#d7edfa";
         ctx.beginPath();
         ctx.ellipse(350, 770, 290, 25, 0, 0, Math.PI * 2);
@@ -352,7 +378,6 @@ if (saveTreeButton) {
         ctx.textAlign = "center";
         ctx.fillText("С Новым 2027 годом!", 350, 825);
 
-        // Скачивание
         const link = document.createElement("a");
         link.download = "my-christmas-tree.png";
         link.href = canvas.toDataURL("image/png");
