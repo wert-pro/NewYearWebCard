@@ -1,4 +1,3 @@
-
 * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
@@ -129,6 +128,8 @@ button {
     height: 25%;
 }
 
+/* Кнопки */
+
 .blue-button {
     background: #0a7b9e;
     color: white;
@@ -153,7 +154,21 @@ button {
     bottom: 8%;
 }
 
-/* Индикатор пароля */
+.back-button {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    z-index: 1000;
+    padding: 10px 16px;
+    font-size: 16px;
+    border-radius: 18px;
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Пароль */
 
 .password-indicator {
     position: absolute;
@@ -177,8 +192,6 @@ button {
 .password-indicator span.filled {
     background: #0a7b9e;
 }
-
-/* Клавиатура */
 
 .keypad {
     position: absolute;
@@ -219,13 +232,35 @@ button {
     font-size: 17px;
 }
 
-/* Скрытие элементов */
+/* Видео */
 
-.hidden {
-    display: none !important;
+.video-screen {
+    background: #000;
+    display: none;
 }
 
-/* ИГРОВОЙ ЭКРАН */
+.video-screen.active {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.video-screen video {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #000;
+}
+
+.skip-button {
+    position: absolute;
+    z-index: 5;
+    bottom: 5%;
+    left: 29%;
+    width: 42%;
+}
+
+/* Игровой экран */
 
 .game-screen {
     background: #06243a;
@@ -261,17 +296,16 @@ button {
     font-weight: bold;
 }
 
-/* ЁЛКА */
+/* Ёлка */
 
 .tree-area {
     position: absolute;
-    top: 29%;
-    left: 21%;
-    width: 58%;
-    height: 32%;
+    top: 20%;
+    left: 5%;
+    width: 90%;
+    height: 55%;
     display: block;
     z-index: 2;
-    overflow: visible;
 }
 
 .tree {
@@ -291,7 +325,7 @@ button {
 }
 
 .layer1 {
-    top: 5%;
+    top: 7%;
     width: 38%;
     height: 30%;
     z-index: 1;
@@ -318,52 +352,41 @@ button {
     z-index: 4;
 }
 
-/* Звезда */
-
 .tree-star {
     position: absolute;
     z-index: 8;
-    top: -2%;
+    top: 0;
     left: 50%;
     transform: translateX(-50%);
     color: #ffcf39;
-    font-size: 27px;
+    font-size: 32px;
     text-shadow: 0 0 12px #ffd75e;
 }
-
-/* Ствол */
 
 .tree-trunk {
     position: absolute;
     z-index: 5;
-    bottom: -12%;
+    bottom: 5px;
     left: 50%;
     transform: translateX(-50%);
-    width: 24px;
-    height: 42px;
-    background: linear-gradient(
-        to right,
-        #563016,
-        #89552e,
-        #563016
-    );
+    width: 30px;
+    height: 38px;
+    background: #704323;
     border-radius: 3px;
 }
-
-/* Снег под ёлкой */
 
 .tree-snow {
     position: absolute;
     z-index: 6;
-    bottom: -13%;
+    bottom: 0;
     left: 7%;
     width: 86%;
-    height: 12px;
+    height: 16px;
     background: #d7edfa;
     border-radius: 50%;
 }
 
-/* ПАНЕЛЬ С ИГРУШКАМИ */
+/* Поднос с игрушками */
 
 .decoration-tray {
     position: absolute;
@@ -381,15 +404,15 @@ button {
     z-index: 5;
 }
 
-/* Игрушки в панели */
+/* Игрушки в подносе */
 
 .decoration {
-    width: 27px;
-    height: 27px;
+    width: 34px;
+    height: 34px;
     display: flex;
     justify-content: center;
     align-items: center;
-    font-size: 21px;
+    font-size: 29px;
     cursor: grab;
     touch-action: none;
     user-select: none;
@@ -401,26 +424,26 @@ button {
 .decoration::before {
     content: "";
     position: absolute;
-    width: 6px;
-    height: 7px;
+    width: 8px;
+    height: 9px;
     left: 50%;
-    top: -4px;
+    top: -5px;
     transform: translateX(-50%);
-    border: 1.5px solid #e8c66c;
+    border: 2px solid #e8c66c;
     border-bottom: none;
     border-radius: 7px 7px 0 0;
     pointer-events: none;
 }
 
-/* Перетаскиваемая игрушка */
+/* Игрушка при перетаскивании */
 
 .decoration.dragging {
     position: fixed;
     z-index: 1000;
     pointer-events: none;
-    width: 20px;
-    height: 20px;
-    font-size: 16px;
+    width: 25px;
+    height: 25px;
+    font-size: 21px;
     transform: none;
 }
 
@@ -429,15 +452,15 @@ button {
 .decoration.placed {
     position: absolute;
     z-index: 20;
-    width: 20px;
-    height: 20px;
-    font-size: 16px;
+    width: 25px;
+    height: 25px;
+    font-size: 21px;
     transform: translate(-50%, -50%);
     touch-action: none;
     cursor: grab;
 }
 
-/* РЕЗУЛЬТАТ И КНОПКИ */
+/* Результат */
 
 .game-result {
     position: absolute;
@@ -474,18 +497,6 @@ button {
     display: block;
 }
 
-/* Кнопка «Назад» */
-
-.back-button {
-    position: absolute;
-    top: 15px;
-    left: 15px;
-    z-index: 1000;
-    padding: 10px 16px;
-    font-size: 16px;
-    border-radius: 18px;
-}
-
 /* Небольшие экраны по высоте */
 
 @media (max-height: 650px) {
@@ -505,7 +516,7 @@ button {
     }
 }
 
-/* АДАПТАЦИЯ ДЛЯ ТЕЛЕФОНОВ */
+/* МОБИЛЬНАЯ ВЕРСИЯ */
 
 @media (max-width: 500px) {
     #gameScreen h1 {
@@ -516,19 +527,72 @@ button {
 
     #gameScreen .game-info {
         top: 15%;
+        font-size: 14px;
     }
 
     #gameScreen .progress-label {
         top: 21%;
+        font-size: 17px;
     }
 
-    #gameScreen #treeArea,
-    #gameScreen .tree-area {
-        top: 29%;
-        left: 21%;
-        width: 58%;
-        height: 32%;
-        transform: none;
+    /*
+       Фиксируем пропорции дерева.
+       Ёлка больше не растягивается на всю высоту экрана.
+    */
+    #gameScreen #treeArea {
+        top: 32%;
+        left: 50%;
+        width: min(82vw, 360px);
+        height: auto;
+        aspect-ratio: 0.78;
+        transform: translateX(-50%);
+    }
+
+    #gameScreen .tree {
+        width: 100%;
+        height: 100%;
+    }
+
+    #gameScreen .tree-trunk {
+        width: 12%;
+        height: 11%;
+        bottom: 5px;
+    }
+
+    #gameScreen .tree-snow {
+        height: 14px;
+    }
+
+    /* Игрушки в подносе остаются крупными */
+    #gameScreen .decoration-tray .decoration {
+        width: 34px;
+        height: 34px;
+        font-size: 29px;
+    }
+
+    /* Игрушки на ёлке меньше */
+    #gameScreen .decoration.placed {
+        width: 20px;
+        height: 20px;
+        font-size: 17px;
+    }
+
+    #gameScreen .decoration.placed::before {
+        width: 6px;
+        height: 7px;
+        top: -4px;
+        border-width: 1.5px;
+    }
+
+    #gameScreen .decoration.dragging {
+        width: 24px;
+        height: 24px;
+        font-size: 20px;
+    }
+
+    #gameScreen .decoration-tray {
+        bottom: 10%;
+        height: 12%;
     }
 }
 
@@ -537,9 +601,13 @@ button {
         font-size: 23px;
     }
 
-    #gameScreen #treeArea,
-    #gameScreen .tree-area {
-        left: 19%;
-        width: 62%;
+    #gameScreen #treeArea {
+        width: 80vw;
+    }
+
+    #gameScreen .decoration.placed {
+        width: 19px;
+        height: 19px;
+        font-size: 16px;
     }
 }
