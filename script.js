@@ -1,3 +1,4 @@
+
 const PASSWORD = "2027";
 const TOTAL_DECORATIONS = 10;
 
@@ -362,7 +363,7 @@ function returnDecoration(decoration, wasPlaced, oldX, oldY) {
     }
 }
 
-// Проверка касания силуэта ёлки
+// Проверка касания силуэта ёлки и ствола
 function isTouchingTree(x, y, radius, treeRect) {
     const centerX = treeRect.width / 2;
 
@@ -389,53 +390,60 @@ function isTouchingTree(x, y, radius, treeRect) {
         }
     ];
 
-    // Увеличенная область проверки вокруг шарика
-    const allowedRadius = radius + 7;
+    const allowedRadius = radius + 10;
 
-    // Проверяем окружность шарика с большим количеством точек
-    for (let angle = 0; angle < Math.PI * 2; angle += Math.PI / 36) {
-        const pointX = x + Math.cos(angle) * allowedRadius;
-        const pointY = y + Math.sin(angle) * allowedRadius;
+    // Проверяем все ярусы ёлки
+    for (const layer of layers) {
+        const top = layer.top;
+        const bottom = top + layer.height;
 
-        for (const layer of layers) {
-            const progress =
-                (pointY - layer.top) / layer.height;
-
-            if (progress < 0 || progress > 1) {
-                continue;
-            }
-
-            const currentHalfWidth =
-                layer.halfWidth * (1 - progress);
-
-            const leftEdge = centerX - currentHalfWidth;
-            const rightEdge = centerX + currentHalfWidth;
-
-            if (
-                pointX >= leftEdge &&
-                pointX <= rightEdge
-            ) {
-                return true;
-            }
+        if (
+            y + allowedRadius < top ||
+            y - allowedRadius > bottom
+        ) {
+            continue;
         }
-    }
 
-    // Дополнительная проверка центра шарика
-    return layers.some(layer => {
-        const progress = (y - layer.top) / layer.height;
+        const checkY = Math.max(
+            top,
+            Math.min(bottom, y)
+        );
 
-        if (progress < 0 || progress > 1) {
-            return false;
-        }
+        const progress = (checkY - top) / layer.height;
 
         const currentHalfWidth =
             layer.halfWidth * (1 - progress);
 
-        return (
-            x >= centerX - currentHalfWidth - allowedRadius &&
-            x <= centerX + currentHalfWidth + allowedRadius
+        const nearestX = Math.max(
+            centerX - currentHalfWidth,
+            Math.min(centerX + currentHalfWidth, x)
         );
-    });
+
+        const distance = Math.hypot(
+            x - nearestX,
+            y - checkY
+        );
+
+        if (distance <= allowedRadius) {
+            return true;
+        }
+    }
+
+    // Дополнительная область возле ствола
+    const trunkTop = treeRect.height * 0.57 + 170;
+    const trunkBottom = treeRect.height;
+
+    const trunkHalfWidth = 30;
+
+    if (
+        y + allowedRadius >= trunkTop &&
+        y - allowedRadius <= trunkBottom &&
+        Math.abs(x - centerX) <= trunkHalfWidth + allowedRadius
+    ) {
+        return true;
+    }
+
+    return false;
 }
 
 // Размещение украшения
