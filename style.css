@@ -1,4 +1,3 @@
-
 * {
     box-sizing: border-box;
     -webkit-tap-highlight-color: transparent;
@@ -8,27 +7,27 @@ html, body {
     margin: 0;
     width: 100%;
     min-height: 100%;
-    background: #071e36;
     font-family: Arial, sans-serif;
+    background: #071e36;
+    color: white;
+}
+
+body {
     overflow: hidden;
 }
 
 button {
     font-family: inherit;
-    border: none;
     cursor: pointer;
+    border: none;
     touch-action: manipulation;
 }
 
 #app {
     width: 100%;
-    height: 100vh;
-    height: 100dvh;
-    max-width: 520px;
-    margin: 0 auto;
+    min-height: 100vh;
+    min-height: 100dvh;
     position: relative;
-    overflow: hidden;
-    background: #071e36;
 }
 
 .screen {
@@ -36,280 +35,252 @@ button {
     position: absolute;
     inset: 0;
     width: 100%;
-    height: 100%;
+    min-height: 100vh;
+    min-height: 100dvh;
     overflow: hidden;
 }
 
 .screen.active {
-    display: block;
-    animation: screenAppear 0.45s ease;
+    display: flex;
 }
 
-@keyframes screenAppear {
-    from { opacity: 0; }
-    to { opacity: 1; }
-}
-
-/* ФОТОГРАФИЧЕСКИЕ ЭКРАНЫ */
+/* ФОНОВЫЕ ФОТО */
 
 .photo-screen {
-    background-position: center;
+    background-color: #102b49;
     background-size: cover;
+    background-position: center;
     background-repeat: no-repeat;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
 }
-
-.photo-screen::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: rgba(3, 15, 30, 0.12);
-    pointer-events: none;
-}
-
-/* СНЕГ */
 
 .snow {
     position: absolute;
     inset: 0;
-    overflow: hidden;
     pointer-events: none;
-    z-index: 3;
+    z-index: 1;
+    opacity: 0.75;
+    background-image:
+        radial-gradient(3px 3px at 20px 30px, white 50%, transparent 60%),
+        radial-gradient(2px 2px at 80px 120px, white 50%, transparent 60%),
+        radial-gradient(3px 3px at 150px 70px, white 50%, transparent 60%),
+        radial-gradient(2px 2px at 220px 180px, white 50%, transparent 60%);
+    background-size: 260px 230px;
+    animation: snowFall 9s linear infinite;
 }
 
-.snowflake {
-    position: absolute;
-    top: -12px;
-    color: white;
-    background: white;
-    border-radius: 50%;
-    opacity: 0.85;
-    animation: snowfall linear infinite;
-}
-
-@keyframes snowfall {
+@keyframes snowFall {
+    from {
+        background-position: 0 -230px;
+    }
     to {
-        transform: translate3d(35px, 110vh, 0);
+        background-position: 0 230px;
     }
 }
 
-/* БЕЛЫЕ ПАНЕЛИ */
+/* ПАНЕЛИ */
 
 .white-panel {
-    position: absolute;
-    z-index: 4;
-    left: 5%;
-    width: 90%;
-    min-height: 100px;
-    padding: 18px 14px;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    background: rgba(255, 255, 255, 0.93);
+    position: relative;
+    z-index: 2;
+    width: min(88%, 520px);
+    padding: 25px 20px;
     border-radius: 22px;
-    color: #052442;
-    box-shadow: 0 5px 25px rgba(0,0,0,0.12);
+    background: rgba(255, 255, 255, 0.88);
+    color: #12385c;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.18);
 }
 
 .white-panel h2 {
     margin: 0;
-    font-size: clamp(20px, 5.5vw, 27px);
+    font-size: clamp(23px, 5vw, 36px);
     line-height: 1.4;
 }
 
 .password-panel {
-    top: 6%;
-    height: 13%;
-}
-
-.start-panel {
-    top: 12%;
-    height: 22%;
-}
-
-.greeting-panel {
-    top: 12%;
-    height: 25%;
-}
-
-/* ГОЛУБЫЕ КНОПКИ */
-
-.blue-button {
-    background: #0a7b9e;
-    color: white;
-    border-radius: 22px;
-    font-size: 19px;
-    font-weight: bold;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.18);
-    padding: 14px 20px;
-}
-
-.blue-button:active {
-    background: #086582;
-    transform: scale(0.97);
-}
-
-.bottom-button {
-    position: absolute;
-    z-index: 5;
-    width: 65%;
-    min-height: 54px;
-    left: 17.5%;
-    bottom: 8%;
+    margin-bottom: 25px;
 }
 
 /* ПАРОЛЬ */
 
 .password-indicator {
-    position: absolute;
-    z-index: 4;
-    top: 25%;
-    left: 0;
-    width: 100%;
+    position: relative;
+    z-index: 2;
     display: flex;
-    justify-content: center;
-    gap: 18px;
+    gap: 15px;
+    margin: 5px 0 25px;
 }
 
 .password-indicator span {
-    width: 13px;
-    height: 13px;
+    width: 15px;
+    height: 15px;
     border-radius: 50%;
-    background: rgba(255,255,255,0.22);
-    border: 1px solid white;
+    border: 2px solid white;
+    background: transparent;
 }
 
 .password-indicator span.filled {
-    background: #0a7b9e;
+    background: white;
 }
 
 .keypad {
-    position: absolute;
-    z-index: 4;
-    top: 33%;
-    left: 9%;
-    width: 82%;
-    height: 43%;
+    position: relative;
+    z-index: 2;
+    width: min(280px, 85%);
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    grid-template-rows: repeat(4, 1fr);
     gap: 12px;
 }
 
 .keypad button {
-    justify-self: center;
-    align-self: center;
-    width: min(19vw, 70px);
-    height: min(19vw, 70px);
-    max-width: 70px;
-    max-height: 70px;
+    aspect-ratio: 1;
     border-radius: 50%;
-    background: #0a7b9e;
-    color: white;
-    font-size: 23px;
+    background: rgba(255, 255, 255, 0.9);
+    color: #12385c;
+    font-size: 25px;
     font-weight: bold;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.18);
+}
+
+.keypad button:active {
+    transform: scale(0.94);
 }
 
 .password-message {
-    position: absolute;
-    z-index: 4;
-    bottom: 7%;
-    width: 100%;
-    text-align: center;
+    position: relative;
+    z-index: 2;
+    min-height: 22px;
     color: white;
     font-weight: bold;
-    font-size: 17px;
+}
+
+/* КНОПКИ */
+
+.blue-button {
+    background: linear-gradient(135deg, #1676c5, #064b91);
+    color: white;
+    border-radius: 30px;
+    padding: 15px 28px;
+    font-size: 18px;
+    font-weight: bold;
+    box-shadow: 0 5px 15px rgba(0, 0, 0, 0.25);
+    transition: transform 0.15s, opacity 0.15s;
+}
+
+.blue-button:active {
+    transform: scale(0.96);
+}
+
+.bottom-button {
+    position: absolute;
+    z-index: 3;
+    bottom: max(35px, env(safe-area-inset-bottom));
+    left: 50%;
+    transform: translateX(-50%);
+    min-width: 190px;
+}
+
+.bottom-button:active {
+    transform: translateX(-50%) scale(0.96);
 }
 
 /* ВИДЕО */
 
 .video-screen {
     background: #000;
-    display: none;
-}
-
-.video-screen.active {
-    display: flex;
-    justify-content: center;
     align-items: center;
+    justify-content: center;
 }
 
 .video-screen video {
     width: 100%;
     height: 100%;
     object-fit: contain;
-    background: #000;
+    background: black;
 }
 
 .skip-button {
     position: absolute;
     z-index: 5;
-    bottom: 5%;
-    left: 29%;
-    width: 42%;
+    right: 20px;
+    bottom: max(25px, env(safe-area-inset-bottom));
 }
 
-.hidden {
-    display: none !important;
+/* КНОПКА НАЗАД */
+
+.back-button {
+    position: absolute;
+    z-index: 30;
+    top: max(15px, env(safe-area-inset-top));
+    left: 15px;
+    padding: 10px 17px;
+    border-radius: 25px;
+    color: white;
+    background: rgba(0, 0, 0, 0.4);
+    font-size: 15px;
 }
 
 /* ИГРА */
 
 .game-screen {
-    background: #06243a;
-    color: white;
-    text-align: center;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    background:
+        radial-gradient(circle at 50% 35%, #164b70 0%, #092b4a 55%, #04172d 100%);
+    padding: max(18px, env(safe-area-inset-top)) 12px 15px;
+}
+
+.game-screen.active {
+    display: flex;
 }
 
 .game-screen h1 {
-    position: absolute;
-    top: 2%;
-    left: 0;
-    width: 100%;
-    margin: 0;
-    font-size: 27px;
+    position: relative;
+    z-index: 2;
+    font-size: clamp(25px, 6vw, 36px);
+    text-align: center;
+    margin: 12px 0 5px;
 }
 
 .game-info {
-    position: absolute;
-    top: 9%;
-    width: 100%;
-    margin: 0;
-    padding: 0 8px;
-    font-size: 14px;
+    position: relative;
+    z-index: 2;
+    margin: 5px 0;
+    text-align: center;
+    font-size: 15px;
 }
 
 .progress-label {
-    position: absolute;
-    top: 15%;
-    width: 100%;
-    margin: 0;
-    color: #ffe09a;
-    font-size: 17px;
+    position: relative;
+    z-index: 2;
+    margin: 5px 0 8px;
     font-weight: bold;
+    font-size: 16px;
 }
 
 /* ОБЛАСТЬ ЁЛКИ */
 
 .tree-area {
-    position: absolute;
-    top: 20%;
-    left: 5%;
-    width: 90%;
-    height: 55%;
-    display: block;
-    z-index: 2;
+    position: relative;
+    width: min(90vw, 390px);
+    height: clamp(300px, 48vh, 430px);
+    flex-shrink: 1;
+    min-height: 250px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: visible;
 }
 
 .tree {
     position: relative;
     width: 100%;
     height: 100%;
-    overflow: visible;
 }
-
-/* ЯРУСЫ — ОДНО ЦЕЛЬНОЕ ДЕРЕВО */
 
 .tree-layer {
     position: absolute;
@@ -319,229 +290,201 @@ button {
     height: 0;
     border-left: solid transparent;
     border-right: solid transparent;
-    border-bottom: solid #08713b;
-    filter: drop-shadow(0 2px 2px rgba(0,0,0,0.12));
+    border-bottom: solid #08783d;
+    filter: drop-shadow(0 5px 3px rgba(0, 0, 0, 0.2));
 }
-
-/* Верхушка */
 
 .layer1 {
-    top: 7%;
-    border-left-width: 65px;
-    border-right-width: 65px;
-    border-bottom-width: 125px;
-    border-bottom-color: #08713b;
-    z-index: 1;
-}
-
-/* Второй ярус */
-
-.layer2 {
-    top: 21%;
-    border-left-width: 92px;
-    border-right-width: 92px;
-    border-bottom-width: 155px;
-    border-bottom-color: #08713b;
+    top: 4%;
+    border-left-width: clamp(35px, 9vw, 55px);
+    border-right-width: clamp(35px, 9vw, 55px);
+    border-bottom-width: clamp(95px, 23vw, 125px);
     z-index: 2;
 }
 
-/* Третий ярус */
-
-.layer3 {
-    top: 39%;
-    border-left-width: 120px;
-    border-right-width: 120px;
-    border-bottom-width: 170px;
-    border-bottom-color: #08713b;
+.layer2 {
+    top: 23%;
+    border-left-width: clamp(65px, 17vw, 90px);
+    border-right-width: clamp(65px, 17vw, 90px);
+    border-bottom-width: clamp(125px, 30vw, 160px);
     z-index: 3;
 }
 
-/* Нижний широкий ярус */
-
-.layer4 {
-    top: 57%;
-    border-left-width: 145px;
-    border-right-width: 145px;
-    border-bottom-width: 170px;
-    border-bottom-color: #08713b;
+.layer3 {
+    top: 43%;
+    border-left-width: clamp(90px, 23vw, 120px);
+    border-right-width: clamp(90px, 23vw, 120px);
+    border-bottom-width: clamp(145px, 35vw, 180px);
     z-index: 4;
 }
 
-/* ЗВЕЗДА */
+.layer4 {
+    top: 62%;
+    border-left-width: clamp(110px, 28vw, 145px);
+    border-right-width: clamp(110px, 28vw, 145px);
+    border-bottom-width: clamp(125px, 30vw, 160px);
+    z-index: 5;
+}
 
 .tree-star {
     position: absolute;
     z-index: 8;
-    top: 0;
+    top: -1%;
     left: 50%;
     transform: translateX(-50%);
-    color: #ffcf39;
-    font-size: 38px;
-    text-shadow: 0 0 12px #ffd75e;
+    color: #ffd447;
+    font-size: clamp(38px, 10vw, 55px);
+    text-shadow: 0 0 15px #ffdf65;
 }
-
-/* СТВОЛ */
 
 .tree-trunk {
     position: absolute;
-    z-index: 1;
-    bottom: 8px;
+    z-index: 6;
+    width: 48px;
+    height: 65px;
+    background: linear-gradient(90deg, #633718, #a56a35, #633718);
+    bottom: -1%;
     left: 50%;
     transform: translateX(-50%);
-    width: 40px;
-    height: 48px;
-    background: #704323;
-    border-radius: 5px;
+    border-radius: 4px;
 }
-
-/* СНЕЖНАЯ ПОДСТАВКА */
 
 .tree-snow {
     position: absolute;
-    z-index: 6;
+    z-index: 7;
     bottom: 0;
-    left: 7%;
-    width: 86%;
-    height: 18px;
-    background: #d7edfa;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    height: 12px;
     border-radius: 50%;
+    background: rgba(255, 255, 255, 0.8);
+    filter: blur(5px);
+    pointer-events: none;
 }
 
-/* ПОДЛОЖКА С ИГРУШКАМИ */
+/* УКРАШЕНИЯ */
 
 .decoration-tray {
-    position: absolute;
-    bottom: 10%;
-    left: 2%;
-    width: 96%;
-    height: 12%;
-    border-radius: 18px;
-    background: rgba(255,255,255,0.12);
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    grid-template-rows: repeat(2, 1fr);
-    align-items: center;
-    justify-items: center;
-    z-index: 5;
-}
-
-/* ИГРУШКИ */
-
-.decoration {
-    width: 34px;
-    height: 34px;
+    position: relative;
+    z-index: 12;
+    width: min(95%, 430px);
+    min-height: 65px;
     display: flex;
+    flex-wrap: wrap;
     justify-content: center;
     align-items: center;
-    font-size: 29px;
-    cursor: grab;
-    touch-action: none;
-    user-select: none;
-    position: relative;
-    z-index: 10;
-    line-height: 1;
+    gap: 10px;
+    padding: 7px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.12);
 }
 
-.decoration::before {
-    content: "";
-    position: absolute;
-    width: 8px;
-    height: 9px;
-    left: 50%;
-    top: -5px;
-    transform: translateX(-50%);
-    border: 2px solid #e8c66c;
-    border-bottom: none;
-    border-radius: 7px 7px 0 0;
-    pointer-events: none;
+.decoration {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30px;
+    cursor: grab;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+    position: relative;
+    z-index: 15;
 }
 
 .decoration.dragging {
-    position: fixed;
-    z-index: 1000;
-    pointer-events: none;
-    transform: scale(1.15);
+    z-index: 50;
+    cursor: grabbing;
+    filter: drop-shadow(0 0 7px white);
 }
 
-.decoration.placed {
-    position: absolute;
-    z-index: 7;
-    cursor: grab;
-    transform: translate(-50%, -50%);
-}
-
-/* РЕЗУЛЬТАТ */
+/* ПОЗДРАВЛЕНИЕ ПОСЛЕ ИГРЫ */
 
 .game-result {
     position: absolute;
-    z-index: 20;
-    top: 40%;
-    left: 5%;
-    width: 90%;
-    padding: 20px 10px;
-    background: rgba(255,255,255,0.94);
-    border-radius: 20px;
-    color: red;
-    font-weight: bold;
-    font-size: 25px;
-    line-height: 1.5;
+    z-index: 25;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: min(88%, 380px);
+    padding: 25px 18px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.96);
+    color: #12385c;
+    text-align: center;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.4);
+    animation: resultAppear 0.5s ease;
 }
 
-/* КНОПКА ГОТОВО */
+.result-message {
+    font-size: clamp(23px, 5vw, 30px);
+    line-height: 1.5;
+    font-weight: bold;
+    margin-bottom: 22px;
+}
+
+.save-tree-button {
+    width: 100%;
+    font-size: 16px;
+    padding: 14px 12px;
+}
 
 .done-button {
-    display: none;
-    position: absolute;
+    position: relative;
     z-index: 15;
-    bottom: 1.5%;
-    left: 19%;
-    width: 62%;
-    min-height: 48px;
+    margin-top: 12px;
+    min-width: 150px;
 }
 
-.done-button.ready {
-    display: block;
+@keyframes resultAppear {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -45%);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%);
+    }
+}
+
+.hidden {
+    display: none !important;
 }
 
 /* НЕБОЛЬШИЕ ЭКРАНЫ */
 
 @media (max-height: 650px) {
-    .keypad {
-        top: 31%;
-        height: 45%;
-        gap: 5px;
-    }
-
-    .keypad button {
-        width: min(16vw, 55px);
-        height: min(16vw, 55px);
-    }
-
     .tree-area {
-        height: 49%;
+        height: 38vh;
+        min-height: 220px;
+    }
+
+    .game-screen h1 {
+        margin-top: 5px;
     }
 
     .decoration-tray {
-        bottom: 9%;
+        min-height: 55px;
+    }
+
+    .decoration {
+        width: 36px;
+        height: 36px;
+        font-size: 26px;
     }
 }
-/* КНОПКА ВОЗВРАТА */
 
-.back-button {
-    position: absolute;
-    z-index: 50;
-    top: 14px;
-    left: 12px;
-    padding: 10px 16px;
-    border-radius: 18px;
-    background: rgba(10, 123, 158, 0.95);
-    color: white;
-    font-size: 15px;
-    font-weight: bold;
-    box-shadow: 0 3px 10px rgba(0,0,0,0.2);
-}
+@media (max-width: 360px) {
+    .decoration-tray {
+        gap: 5px;
+    }
 
-.back-button:active {
-    transform: scale(0.95);
-    background: #086582;
+    .decoration {
+        width: 37px;
+        height: 37px;
+        font-size: 27px;
+    }
 }
